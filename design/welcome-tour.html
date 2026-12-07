@@ -1,0 +1,1104 @@
+<title>mini-ork Welcome Tour</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: the IDE window itself. Title bar, sidebar with the tour as a project,
+   and one calm centred column per step, with Back/Next cards pinned to the pane. */
+:root {
+  color-scheme: light;
+  /* Zed One Light */
+  --bg: #fafafa;
+  --chrome: #ececed;
+  --surface: #f3f3f4;
+  --raised: #ffffff;
+  --line: #dedee0;
+  --line-strong: #c6c7ca;
+  --hover: rgba(36, 37, 41, 0.055);
+  --selected: rgba(74, 102, 212, 0.11);
+  --text: #242529;
+  --body: #383a42;
+  --muted: #55575e;
+  --sub: #6b6d73;
+  --dim: #a3a4a8;
+  --accent: #4a66d4;
+  --accent-ink: #ffffff;
+  --accent-soft: rgba(74, 102, 212, 0.13);
+  --accent-text: #3a55c2;
+  --green: #3f7d36;
+  --green-soft: rgba(79, 138, 69, 0.13);
+  --yellow: #8a6c0c;
+  --yellow-soft: rgba(176, 140, 20, 0.14);
+  --red: #b8483a;
+  --red-soft: rgba(196, 80, 63, 0.12);
+  --purple: #9a3fa1;
+  --claude: #c8643f;
+  --shadow: 0 10px 28px rgba(20, 22, 28, 0.13), 0 1px 3px rgba(20, 22, 28, 0.08);
+  --ui: "IBM Plex Sans", ".ZedSans", -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ".ZedMono", ui-monospace, "SF Mono", Menlo, monospace;
+  --r: 6px;
+  --r-lg: 8px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    /* Zed One Dark, the IDE's palette.rs */
+    --bg: #282c33;
+    --chrome: #2f343e;
+    --surface: #2d3139;
+    --raised: #323843;
+    --line: #363c46;
+    --line-strong: #464b57;
+    --hover: rgba(255, 255, 255, 0.05);
+    --selected: #3b414d;
+    --text: #dce0e5;
+    --body: #c8ccd4;
+    --muted: #a9afbc;
+    --sub: #9da2af;
+    --dim: #5f6672;
+    --accent: #74ade8;
+    --accent-ink: #1b1e24;
+    --accent-soft: rgba(116, 173, 232, 0.15);
+    --accent-text: #8fc0f0;
+    --green: #a1c181;
+    --green-soft: rgba(161, 193, 129, 0.14);
+    --yellow: #dec184;
+    --yellow-soft: rgba(222, 193, 132, 0.14);
+    --red: #d07277;
+    --red-soft: rgba(208, 114, 119, 0.14);
+    --purple: #b477cf;
+    --claude: #d97757;
+    --shadow: 0 12px 32px rgba(0, 0, 0, 0.42), 0 1px 3px rgba(0, 0, 0, 0.3);
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #282c33;
+  --chrome: #2f343e;
+  --surface: #2d3139;
+  --raised: #323843;
+  --line: #363c46;
+  --line-strong: #464b57;
+  --hover: rgba(255, 255, 255, 0.05);
+  --selected: #3b414d;
+  --text: #dce0e5;
+  --body: #c8ccd4;
+  --muted: #a9afbc;
+  --sub: #9da2af;
+  --dim: #5f6672;
+  --accent: #74ade8;
+  --accent-ink: #1b1e24;
+  --accent-soft: rgba(116, 173, 232, 0.15);
+  --accent-text: #8fc0f0;
+  --green: #a1c181;
+  --green-soft: rgba(161, 193, 129, 0.14);
+  --yellow: #dec184;
+  --yellow-soft: rgba(222, 193, 132, 0.14);
+  --red: #d07277;
+  --red-soft: rgba(208, 114, 119, 0.14);
+  --purple: #b477cf;
+  --claude: #d97757;
+  --shadow: 0 12px 32px rgba(0, 0, 0, 0.42), 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--body);
+  font: 13px/1.5 var(--ui);
+  -webkit-font-smoothing: antialiased;
+}
+::selection { background: var(--accent-soft); color: var(--text); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+* { scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+svg.i { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+svg.i.sm { width: 14px; height: 14px; }
+.mono { font-family: var(--mono); font-size: 12px; font-variant-numeric: tabular-nums; }
+.num { font-variant-numeric: tabular-nums; }
+
+/* ── window ─────────────────────────────────────────────── */
+.app { height: 100%; display: grid; grid-template-rows: 38px minmax(0, 1fr); }
+.titlebar {
+  display: flex; align-items: center; gap: 14px;
+  padding-left: max(14px, env(safe-area-inset-left, 0px));
+  padding-right: max(14px, env(safe-area-inset-right, 0px));
+  background: var(--chrome); border-bottom: 1px solid var(--line);
+  color: var(--sub); font-size: 12px;
+}
+.lights { display: flex; gap: 8px; }
+.lights span { width: 12px; height: 12px; border-radius: 50%; background: #ec6a5e; }
+.lights span:nth-child(2) { background: #f4bf4f; }
+.lights span:nth-child(3) { background: #61c554; }
+.tb-tools { display: flex; gap: 10px; color: var(--dim); }
+.tb-project { color: var(--muted); display: flex; align-items: center; gap: 6px; }
+.tb-right { margin-left: auto; display: flex; align-items: center; gap: 16px; }
+.tb-right .needs { color: var(--yellow); display: flex; align-items: center; gap: 6px; }
+.tb-right .needs[hidden] { display: none; }
+
+.frame { display: grid; grid-template-columns: 252px minmax(0, 1fr); min-height: 0; }
+
+/* ── sidebar ────────────────────────────────────────────── */
+.sidebar {
+  background: var(--chrome); border-right: 1px solid var(--line);
+  display: flex; flex-direction: column; min-height: 0; overflow: auto;
+  padding-block: 10px 0;
+}
+.sb-nav, .sb-sec { display: flex; flex-direction: column; gap: 1px; padding-inline: 8px; }
+.sb-item {
+  display: flex; align-items: center; gap: 9px; width: 100%;
+  padding: 5px 8px; border-radius: var(--r);
+  color: var(--body); text-align: left; font-size: 13px;
+}
+.sb-item:hover { background: var(--hover); }
+.sb-item .i { color: var(--sub); }
+.sb-item .count { margin-left: auto; font-size: 11.5px; color: var(--sub); }
+.sb-item.on { background: var(--selected); color: var(--text); }
+.sb-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 18px 16px 6px; color: var(--sub); font-size: 12px;
+}
+.sb-head .i { color: var(--dim); }
+.sb-sub { display: flex; flex-direction: column; gap: 1px; margin-left: 15px; padding-left: 8px; border-left: 1px solid var(--line); }
+.sb-step { font-size: 12.5px; padding-block: 4px; }
+.sb-step .i { color: var(--sub); }
+.sb-step.done .i { color: var(--green); }
+.sb-step.on .i { color: var(--accent); }
+.sb-thread .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; margin-inline: 4px 2px; }
+.sb-thread .t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.sb-thread .when { margin-left: auto; font-size: 11.5px; color: var(--sub); flex: none; }
+.sb-day { padding: 8px 16px 2px; font-size: 11.5px; color: var(--sub); display: flex; align-items: center; gap: 4px; }
+.sb-foot {
+  margin-top: auto; display: flex; align-items: center; gap: 8px;
+  padding: 10px 16px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted);
+}
+.avatar { width: 20px; height: 20px; border-radius: 5px; background: var(--accent-soft); color: var(--accent-text); display: grid; place-items: center; font-size: 11.5px; font-weight: 600; }
+
+/* ── main pane ──────────────────────────────────────────── */
+.main { background: var(--bg); position: relative; display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+.crumbs {
+  flex: none; height: 40px; display: flex; align-items: center; gap: 8px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  color: var(--sub); font-size: 12.5px;
+}
+.crumbs .here { color: var(--text); display: flex; align-items: center; gap: 6px; }
+.crumbs .here .i { color: var(--accent); }
+.crumbs .sep { color: var(--dim); }
+.crumbs .skip { margin-left: auto; color: var(--muted); padding: 4px 8px; border-radius: var(--r); }
+.crumbs .skip:hover { background: var(--hover); color: var(--text); }
+.scroll {
+  flex: 1; min-height: 0; overflow: auto;
+  padding-block: 20px 132px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.step { max-width: 600px; margin-inline: auto; display: flex; flex-direction: column; gap: 30px; }
+.step.wide { max-width: 720px; }
+.lede { text-align: center; display: flex; flex-direction: column; gap: 6px; }
+h1 { margin: 0; font-size: 23px; line-height: 1.25; font-weight: 500; color: var(--text); letter-spacing: -0.012em; text-wrap: balance; }
+.lede p { margin: 0 auto; max-width: 54ch; color: var(--muted); font-size: 13.5px; text-wrap: pretty; }
+.group { display: flex; flex-direction: column; gap: 10px; }
+.group-h { display: flex; flex-direction: column; gap: 2px; }
+h2 { margin: 0; font-size: 14px; font-weight: 600; color: var(--text); }
+.hint { margin: 0; color: var(--muted); font-size: 12.5px; }
+.box { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); }
+.rows > * + * { border-top: 1px solid var(--line); }
+.row { display: flex; align-items: center; gap: 12px; padding: 11px 14px; min-width: 0; }
+.row .txt { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.row .t { color: var(--text); font-weight: 500; }
+.row .d { color: var(--muted); font-size: 12.5px; }
+.row > .i { color: var(--sub); align-self: flex-start; margin-top: 2px; }
+.foot-note { text-align: right; color: var(--muted); font-size: 12.5px; margin: -14px 0 0; }
+.link { color: var(--accent-text); }
+.link:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+/* controls */
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 10px; border-radius: var(--r); border: 1px solid var(--line-strong);
+  background: var(--raised); color: var(--text); font-size: 12.5px; white-space: nowrap;
+}
+.btn:hover { border-color: var(--sub); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 500; }
+.btn.primary:hover { filter: brightness(1.06); }
+.btn.ghost { border-color: transparent; background: none; color: var(--muted); }
+.btn.ghost:hover { background: var(--hover); color: var(--text); }
+.btn[disabled] { opacity: 0.5; cursor: default; }
+.pill { display: inline-flex; align-items: center; gap: 5px; padding: 1px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 500; white-space: nowrap; }
+.pill .d8 { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.pill.green { color: var(--green); background: var(--green-soft); }
+.pill.yellow { color: var(--yellow); background: var(--yellow-soft); }
+.pill.red { color: var(--red); background: var(--red-soft); }
+.pill.blue { color: var(--accent-text); background: var(--accent-soft); }
+.pill.grey { color: var(--muted); background: var(--hover); }
+.tag { font-family: var(--mono); font-size: 11.5px; color: var(--muted); border: 1px solid var(--line); border-radius: 4px; padding: 0 6px; white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; }
+.add { color: var(--green); } .del { color: var(--red); }
+.example { align-self: center; font-size: 11.5px; color: var(--sub); display: inline-flex; gap: 6px; align-items: center; }
+.example::before, .example::after { content: ""; width: 28px; height: 1px; background: var(--line-strong); }
+
+/* radio + checkbox, drawn */
+.radio { width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid var(--line-strong); flex: none; display: grid; place-items: center; }
+.on > .radio, [aria-checked="true"] > .radio { border-color: var(--accent); }
+.on > .radio::after, [aria-checked="true"] > .radio::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+.check { width: 16px; height: 16px; border-radius: 4px; border: 1.5px solid var(--line-strong); flex: none; display: grid; place-items: center; color: var(--accent-ink); }
+[aria-checked="true"] > .check { background: var(--accent); border-color: var(--accent); }
+.check svg { width: 12px; height: 12px; opacity: 0; stroke-width: 2.2; }
+[aria-checked="true"] > .check svg { opacity: 1; }
+.pick { cursor: pointer; text-align: left; width: 100%; }
+.pick:hover { background: var(--hover); }
+.pick[aria-disabled="true"] { cursor: default; }
+.pick[aria-disabled="true"]:hover { background: none; }
+.pick[aria-disabled="true"] .t { color: var(--muted); }
+
+/* Back / Next */
+.nav-card {
+  position: absolute; bottom: 16px; z-index: 3;
+  display: flex; flex-direction: column; gap: 1px; min-width: 158px;
+  padding: 8px 14px; border: 1px solid var(--line-strong); border-radius: var(--r-lg);
+  background: var(--bg); text-align: left;
+}
+.nav-card:hover { border-color: var(--sub); background: var(--surface); }
+.nav-card small { font-size: 11.5px; color: var(--sub); }
+.nav-card b { font-weight: 500; color: var(--text); display: flex; align-items: center; gap: 6px; }
+.nav-card.back { left: max(16px, env(safe-area-inset-left, 0px)); }
+.nav-card.next { right: max(16px, env(safe-area-inset-right, 0px)); text-align: right; align-items: flex-end; }
+.nav-card.finish { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.nav-card[hidden] { display: none; }
+</style>
+<style>
+/* step 1 */
+.logo { width: 18px; height: 18px; flex: none; }
+.logo.claude { color: var(--claude); }
+.logo.codex { color: var(--text); }
+.logo.opencode { color: var(--text); }
+.logo.gemini { color: #4f8df0; }
+.logo.linear { color: #5e6ad2; }
+.logo.jira { color: #2684ff; }
+.logo.github { color: var(--text); }
+.agent .st { font-size: 12.5px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+.agent .st .ok { color: var(--green); }
+.agent .st .warn { color: var(--yellow); }
+.box-foot { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-top: 1px solid var(--line); color: var(--sub); font-size: 12px; }
+.box-foot .btn { margin-right: auto; }
+.spin { animation: spin 0.8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* step 2 */
+.views { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.view, .theme { border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); overflow: hidden; display: flex; flex-direction: column; text-align: left; }
+.view:hover, .theme:hover { border-color: var(--line-strong); }
+.view.on, .theme.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.mock { background: var(--bg); margin: 10px 10px 0; border: 1px solid var(--line); border-radius: var(--r); padding: 10px; height: 136px; display: flex; flex-direction: column; gap: 7px; font-size: 11.5px; overflow: hidden; }
+.mock .ask { align-self: flex-end; background: var(--hover); color: var(--text); padding: 3px 8px; border-radius: 5px; }
+.mock .worked { color: var(--sub); display: flex; align-items: center; gap: 4px; }
+.mock .worked span:last-child { margin-left: auto; }
+.mock p { margin: 0; color: var(--body); line-height: 1.45; }
+.mock .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.cap { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px 12px; }
+.cap .i { color: var(--sub); margin-top: 2px; }
+.cap .t { color: var(--text); font-weight: 500; }
+.cap .d { color: var(--muted); font-size: 12px; }
+.minigraph { flex: 1; display: flex; align-items: center; }
+.mg-edge { flex: 1; min-width: 6px; height: 1px; background: var(--line-strong); }
+.mg-fork { position: relative; display: flex; flex-direction: column; gap: 8px; padding-inline: 8px; }
+.mg-fork::before, .mg-fork::after { content: ""; position: absolute; top: 11px; bottom: 11px; width: 1px; background: var(--line-strong); }
+.mg-fork::before { left: 0; } .mg-fork::after { right: 0; }
+.mg-fork .mg { position: relative; }
+.mg-fork .mg::before, .mg-fork .mg::after { content: ""; position: absolute; top: 50%; width: 8px; height: 1px; background: var(--line-strong); }
+.mg-fork .mg::before { left: -9px; } .mg-fork .mg::after { right: -9px; }
+.mg { display: flex; align-items: center; gap: 5px; padding: 3px 7px; border: 1px solid var(--line-strong); border-radius: 4px; background: var(--surface); color: var(--body); font-size: 10.5px; white-space: nowrap; }
+.mg i { width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
+.mg.run i { background: var(--accent); }
+.mg.wait i { background: var(--dim); }
+.sb-item.done > .i { color: var(--green); }
+.themes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.sw { margin: 10px 10px 0; height: 92px; border-radius: 5px; overflow: hidden; display: flex; border: 1px solid var(--line); }
+.sw > div { flex: 1; display: flex; }
+.sw .sbar { width: 30%; padding: 8px 6px; display: flex; flex-direction: column; gap: 5px; }
+.sw .pane { flex: 1; padding: 9px 8px; display: flex; flex-direction: column; gap: 5px; }
+.sw i { display: block; height: 4px; border-radius: 2px; }
+.sw .dk { background: #282c33; } .sw .dk .sbar { background: #2f343e; } .sw .dk i { background: #4a505c; } .sw .dk i.a { background: #74ade8; } .sw .dk i.g { background: #a1c181; }
+.sw .lt { background: #fafafa; } .sw .lt .sbar { background: #ececed; } .sw .lt i { background: #d4d5d8; } .sw .lt i.a { background: #4a66d4; } .sw .lt i.g { background: #4f8a45; }
+.seg { display: inline-flex; border: 1px solid var(--line-strong); border-radius: var(--r); overflow: hidden; background: var(--raised); }
+.seg button { padding: 5px 14px; font-size: 12.5px; color: var(--muted); }
+.seg button + button { border-left: 1px solid var(--line-strong); }
+.seg button[aria-checked="true"] { background: var(--accent-soft); color: var(--accent-text); font-weight: 500; }
+.spend { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 12px 14px; }
+.spend .hint { flex: 1; min-width: 200px; }
+
+/* step 3 */
+.flow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; position: relative; }
+.flow-col { display: flex; flex-direction: column; gap: 7px; position: relative; min-width: 0; }
+.flow-col > small { font-size: 11.5px; color: var(--sub); letter-spacing: 0.06em; text-transform: uppercase; display: flex; gap: 6px; }
+.flow-col + .flow-col::before { content: ""; position: absolute; left: -22px; width: 22px; top: 76px; height: 1px; background: var(--accent); opacity: 0.6; }
+.fcard { flex: 1; background: var(--raised); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 12px; display: flex; flex-direction: column; gap: 8px; min-height: 160px; }
+.fcard.lift { box-shadow: var(--shadow); }
+.fcard .top { display: flex; align-items: center; gap: 7px; color: var(--sub); font-size: 12px; }
+.fcard .top .pill { margin-left: auto; }
+.fcard .title { color: var(--text); font-size: 13.5px; line-height: 1.4; }
+.fcard .meta { margin-top: auto; color: var(--sub); font-size: 12px; display: flex; align-items: center; gap: 6px; }
+.ticks { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--body); }
+.ticks div { display: flex; gap: 6px; align-items: flex-start; }
+.ticks .i { color: var(--green); margin-top: 1px; }
+.connect-h { color: var(--muted); font-size: 12.5px; margin: 0 0 -2px; }
+.trk .row { padding-block: 10px; }
+.trk .logo { width: 22px; height: 22px; }
+.trk .row .t { flex: 1; }
+.trk .later { color: var(--sub); font-size: 12px; }
+.terminal-note { display: flex; gap: 8px; align-items: flex-start; padding: 10px 14px; background: var(--bg); color: var(--muted); font-size: 12px; }
+.terminal-note .i { color: var(--sub); margin-top: 1px; }
+.terminal-note[hidden] { display: none; }
+</style>
+<style>
+/* step 4 */
+.board { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); overflow: hidden; }
+.b-list { display: flex; flex-direction: column; padding: 6px; gap: 1px; min-width: 0; }
+.b-grp { display: flex; align-items: center; gap: 6px; padding: 8px 8px 4px; color: var(--sub); font-size: 12px; }
+.b-grp b { font-weight: 500; color: var(--body); }
+.b-row { display: flex; gap: 9px; padding: 7px 8px; border-radius: var(--r); min-width: 0; text-align: left; width: 100%; }
+.b-row:hover { background: var(--hover); }
+.b-row.sel { background: var(--selected); }
+.b-row > .i { margin-top: 2px; }
+.b-row .txt { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.b-row .t { color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.b-row .m { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; color: var(--sub); font-size: 11.5px; }
+.b-detail { border-left: 1px solid var(--line); background: var(--raised); padding: 12px 14px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.b-detail .bar { display: flex; align-items: center; gap: 8px; color: var(--sub); }
+.b-detail .title { color: var(--text); font-size: 14px; line-height: 1.4; }
+.kv { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 7px 14px; font-size: 12px; align-items: center; }
+.kv dt { color: var(--sub); display: flex; align-items: center; gap: 6px; }
+.kv dd { margin: 0; color: var(--body); min-width: 0; overflow-wrap: anywhere; }
+.b-detail .acts { display: flex; gap: 8px; margin-top: auto; flex-wrap: wrap; }
+.gh { display: flex; align-items: center; gap: 14px; padding: 14px 16px; }
+.gh .logo { width: 28px; height: 28px; }
+.gh .txt { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.gh .t { color: var(--text); font-weight: 500; font-size: 14px; }
+.gh .d { color: var(--muted); font-size: 12.5px; }
+
+/* step 5 */
+.fold-h { display: flex; align-items: center; justify-content: space-between; padding: 9px 14px; color: var(--text); font-weight: 500; }
+.fold .row { padding-block: 9px; }
+.fold .path { font-family: var(--mono); font-size: 12.5px; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fold .src { font-size: 11.5px; color: var(--sub); }
+.fold .browse { color: var(--muted); gap: 10px; }
+.fold .browse .i { color: var(--sub); }
+
+/* step 6 */
+.tree { align-self: center; width: min(100%, 440px); padding: 10px 12px 8px; display: flex; flex-direction: column; gap: 2px; font-size: 12.5px; }
+.tree .node { display: flex; align-items: center; gap: 7px; padding: 3px 0; min-width: 0; color: var(--body); }
+.tree .node .i { color: var(--sub); }
+.tree .node .k { font-family: var(--mono); font-size: 11.5px; color: var(--sub); }
+.tree .node .later { color: var(--sub); font-size: 11.5px; margin-left: auto; }
+.tree .root { color: var(--text); font-weight: 500; font-size: 13.5px; padding-bottom: 6px; }
+.tree .root .i { color: var(--accent); }
+.tree .l1 { padding-left: 4px; } .tree .l2 { padding-left: 26px; } .tree .l3 { padding-left: 48px; }
+.tree .cap-r { align-self: flex-end; color: var(--sub); font-size: 11.5px; padding-top: 6px; }
+.watch { display: flex; align-items: center; gap: 14px; padding: 14px 16px; text-align: left; width: 100%; background: var(--selected); border: 1px solid var(--line-strong); border-radius: var(--r-lg); }
+.watch:hover { border-color: var(--accent); }
+.watch .txt { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.watch .t { color: var(--text); font-weight: 500; }
+.watch .d { color: var(--muted); font-size: 12.5px; }
+.watch > .i { color: var(--accent); }
+
+/* step 7 */
+.demo { max-width: 680px; gap: 18px; }
+.stamp { text-align: center; color: var(--sub); font-size: 12px; }
+.ask-b { align-self: flex-end; max-width: 80%; background: var(--surface); border: 1px solid var(--line); color: var(--text); padding: 7px 12px; border-radius: var(--r-lg); }
+.reply { display: flex; flex-direction: column; gap: 12px; color: var(--body); font-size: 13.5px; }
+.reply p { margin: 0; max-width: 68ch; }
+.worked-h { display: flex; align-items: center; gap: 6px; color: var(--sub); font-size: 12.5px; }
+.worked-h .num { margin-left: auto; }
+.stages { list-style: none; margin: 0; padding: 4px 0; display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); }
+.stages li { display: grid; grid-template-columns: 18px 64px minmax(0, 1fr) auto; gap: 4px 10px; align-items: start; padding: 8px 12px; font-size: 12.5px; }
+.stages li + li { border-top: 1px solid var(--line); }
+.stages .st-i { margin-top: 1px; color: var(--dim); }
+.stages .st-n { color: var(--text); font-weight: 500; }
+.stages .st-d { color: var(--muted); }
+.stages .st-d .who { color: var(--body); }
+.stages .st-t { color: var(--sub); font-size: 11.5px; }
+.stages li[data-s="wait"] .st-n, .stages li[data-s="wait"] .st-d { color: var(--dim); }
+.stages li[data-s="run"] .st-i { color: var(--accent); }
+.stages li[data-s="done"] .st-i { color: var(--green); }
+.verdict { display: flex; gap: 12px; padding: 14px 16px; border: 1px solid var(--green); border-radius: var(--r-lg); background: var(--green-soft); }
+.verdict > .i { width: 22px; height: 22px; color: var(--green); }
+.verdict .txt { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.verdict .v { color: var(--green); font-weight: 600; font-size: 15px; letter-spacing: 0.01em; }
+.verdict .why { color: var(--body); }
+.verdict .meta { color: var(--muted); font-size: 12px; }
+.verdict .acts { display: flex; gap: 8px; flex-wrap: wrap; }
+.lesson { display: flex; gap: 8px; align-items: flex-start; color: var(--muted); font-size: 12.5px; }
+.lesson .i { color: var(--yellow); margin-top: 1px; }
+.reveal { transition: opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1), transform 0.45s cubic-bezier(0.16, 1, 0.3, 1); }
+.reveal[data-pending] { opacity: 0; transform: translateY(6px); }
+.ev[hidden] { display: none; }
+.demo-bar { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: var(--r-lg); background: var(--surface); border: 1px solid var(--line); color: var(--muted); font-size: 12.5px; }
+.demo-bar .i { color: var(--accent); }
+.demo-bar .btn { margin-left: auto; }
+.composer { border: 1px solid var(--line-strong); border-radius: var(--r-lg); background: var(--raised); padding: 10px 12px 8px; display: flex; flex-direction: column; gap: 10px; }
+.composer textarea { all: unset; color: var(--text); font-size: 13.5px; min-height: 22px; }
+.composer textarea::placeholder { color: var(--sub); }
+.composer .c-row { display: flex; align-items: center; gap: 8px; color: var(--sub); font-size: 12px; flex-wrap: wrap; }
+.composer .c-agent { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border: 1px solid var(--line); border-radius: 999px; color: var(--body); }
+.composer .c-agent .logo { width: 13px; height: 13px; }
+.composer .send { margin-left: auto; width: 26px; height: 26px; border-radius: var(--r); background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; }
+
+/* home, after the tour */
+.home { max-width: 640px; padding-top: 6vh; }
+.home .composer textarea { min-height: 66px; }
+.sugg .row { padding-block: 10px; }
+.sugg .row .k { font-family: var(--mono); font-size: 11.5px; color: var(--sub); }
+.reopen { align-self: center; color: var(--muted); font-size: 12.5px; display: inline-flex; gap: 6px; align-items: center; }
+.reopen:hover { color: var(--text); }
+
+/* narrow windows */
+@media (max-width: 900px) {
+  .frame { grid-template-columns: minmax(0, 1fr); }
+  .sidebar { display: none; }
+  .board { grid-template-columns: minmax(0, 1fr); }
+  .b-detail { border-left: 0; border-top: 1px solid var(--line); }
+}
+@media (max-width: 640px) {
+  .tb-tools, .tb-project { display: none; }
+  .views, .themes { grid-template-columns: minmax(0, 1fr); }
+  .themes .sw { height: 64px; }
+  .flow { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .flow-col + .flow-col::before { left: 24px; top: -14px; width: 1px; height: 14px; }
+  .fcard { min-height: 0; }
+  .crumbs > span:first-child, .crumbs .sep { display: none; }
+  .nav-card { min-width: 0; max-width: calc(50% - 24px); }
+  .nav-card b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+  .stages li { grid-template-columns: 18px minmax(0, 1fr) auto; }
+  .stages .st-d { grid-column: 2 / -1; }
+  h1 { font-size: 21px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal, .spin { transition: none; animation: none; }
+}
+</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-thread" viewBox="0 0 16 16"><path d="M2.5 3.5h11v7h-6l-3 2.5v-2.5h-2z"/><path d="M8 5.3v3.4M6.3 7h3.4"/></symbol>
+  <symbol id="i-runs" viewBox="0 0 16 16"><circle cx="4" cy="4" r="1.6"/><circle cx="12" cy="8" r="1.6"/><circle cx="4" cy="12" r="1.6"/><path d="M5.5 4.8l5 2.4M5.5 11.2l5-2.4"/></symbol>
+  <symbol id="i-inbox" viewBox="0 0 16 16"><path d="M2.5 9.5 4 3.5h8l1.5 6v3h-11z"/><path d="M2.5 9.5h3l1 1.5h3l1-1.5h3"/></symbol>
+  <symbol id="i-more" viewBox="0 0 16 16"><path d="M3.8 8h.01M8 8h.01M12.2 8h.01" stroke-width="2.4"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 16 16"><path d="M8 3.5v9M3.5 8h9"/></symbol>
+  <symbol id="i-book" viewBox="0 0 16 16"><path d="M3.5 2.5h8a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-8z"/><path d="M5.5 2.5v11"/></symbol>
+  <symbol id="i-chev-d" viewBox="0 0 16 16"><path d="m4.5 6 3.5 3.5L11.5 6"/></symbol>
+  <symbol id="i-chev-r" viewBox="0 0 16 16"><path d="m6 4.5 3.5 3.5L6 11.5"/></symbol>
+  <symbol id="i-arrow-r" viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"/></symbol>
+  <symbol id="i-arrow-l" viewBox="0 0 16 16"><path d="M13 8H3M7 4 3 8l4 4"/></symbol>
+  <symbol id="i-team" viewBox="0 0 16 16"><circle cx="6" cy="5.5" r="2"/><path d="M2.5 13c.4-2.2 1.8-3.5 3.5-3.5s3.1 1.3 3.5 3.5"/><circle cx="11" cy="6" r="1.6"/><path d="M10.6 9.6c1.7-.2 2.7 1 3 3"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 16 16"><path d="M2.5 4.5H9M12 4.5h1.5M2.5 11.5H4M7 11.5h6.5"/><circle cx="10.5" cy="4.5" r="1.5"/><circle cx="5.5" cy="11.5" r="1.5"/></symbol>
+  <symbol id="i-ticket" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><circle cx="8" cy="8" r="1.5"/></symbol>
+  <symbol id="i-pr" viewBox="0 0 16 16"><circle cx="4.5" cy="3.5" r="1.5"/><circle cx="4.5" cy="12.5" r="1.5"/><circle cx="11.5" cy="12.5" r="1.5"/><path d="M4.5 5v6M11.5 11V6.5a2 2 0 0 0-2-2H7.5M9 3 7.5 4.5 9 6"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 16 16"><path d="M2.5 4.5a1 1 0 0 1 1-1h3L8 5h4.5a1 1 0 0 1 1 1v5.5a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-epic" viewBox="0 0 16 16"><path d="M3 3.5h10M6 8h7M6 12.5h7M3.5 3.5v9H6M3.5 8H6"/></symbol>
+  <symbol id="i-play" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M6.8 5.9v4.2L10.2 8z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 16 16"><path d="m3.5 8.5 3 3 6-7"/></symbol>
+  <symbol id="i-check-c" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="m5.6 8.2 1.7 1.7 3.2-3.6"/></symbol>
+  <symbol id="i-circle" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5" stroke-dasharray="2 2.3"/></symbol>
+  <symbol id="i-half" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M8 2.5a5.5 5.5 0 0 1 0 11z" fill="currentColor"/></symbol>
+  <symbol id="i-branch" viewBox="0 0 16 16"><circle cx="4.5" cy="3.5" r="1.5"/><circle cx="4.5" cy="12.5" r="1.5"/><circle cx="11.5" cy="5" r="1.5"/><path d="M4.5 5v6M11.5 6.5c0 2.6-2.4 3-6 4.2"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 16 16"><path d="M8 2.2 13 4v4c0 3-2.2 5-5 5.8C5.2 13 3 11 3 8V4z"/><path d="m5.8 8 1.5 1.5 3-3.2"/></symbol>
+  <symbol id="i-fork" viewBox="0 0 16 16"><circle cx="4" cy="3.5" r="1.5"/><circle cx="12" cy="3.5" r="1.5"/><circle cx="8" cy="12.5" r="1.5"/><path d="M4 5v.5a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2V5M8 7.5V11"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 16 16"><path d="M7 2.5c.4 2.6 1.4 3.6 4 4-2.6.4-3.6 1.4-4 4-.4-2.6-1.4-3.6-4-4 2.6-.4 3.6-1.4 4-4z"/><path d="M12.5 10.5v3M11 12h3"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 16 16"><path d="M13 8a5 5 0 1 1-1.5-3.6M13 2.8v2.4h-2.4"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 16 16"><path d="M2.5 3.5h11v7h-6l-3 2.5v-2.5h-2z"/></symbol>
+  <symbol id="i-graph" viewBox="0 0 16 16"><rect x="1.5" y="6" width="4" height="4" rx="1"/><rect x="10.5" y="2" width="4" height="4" rx="1"/><rect x="10.5" y="10" width="4" height="4" rx="1"/><path d="M5.5 8H8V4h2.5M8 8v4h2.5"/></symbol>
+  <symbol id="i-monitor" viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="8" rx="1"/><path d="M6 13.5h4M8 11v2.5"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 16 16"><path d="M12.5 9.8A5 5 0 0 1 6.2 3.5a5 5 0 1 0 6.3 6.3z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.6"/><path d="M8 1.8v1.4M8 12.8v1.4M1.8 8h1.4M12.8 8h1.4M3.6 3.6l1 1M11.4 11.4l1 1M12.4 3.6l-1 1M4.6 11.4l-1 1"/></symbol>
+  <symbol id="i-gauge" viewBox="0 0 16 16"><path d="M2.8 11.5a5.5 5.5 0 1 1 10.4 0"/><path d="M8 9.5 10.5 6"/></symbol>
+  <symbol id="i-terminal" viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="10" rx="1.2"/><path d="m4.8 6.5 2 1.6-2 1.6M8.5 10h3"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 16 16"><rect x="3.5" y="7" width="9" height="6.5" rx="1"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></symbol>
+  <symbol id="i-search" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4"/><path d="m10 10 3.5 3.5"/></symbol>
+  <symbol id="i-sidebar" viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="10" rx="1.2"/><path d="M6 3v10"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v3.5M8 10.9v.1"/></symbol>
+  <symbol id="i-merge" viewBox="0 0 16 16"><circle cx="4.5" cy="3.5" r="1.5"/><circle cx="4.5" cy="12.5" r="1.5"/><circle cx="11.5" cy="8" r="1.5"/><path d="M4.5 5v6M4.5 5c0 2.4 2 3 5.5 3"/></symbol>
+  <symbol id="i-ext" viewBox="0 0 16 16"><path d="M9.5 2.5h4v4M13.5 2.5 8 8M11.5 9.5v3a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1h3"/></symbol>
+  <symbol id="i-bulb" viewBox="0 0 16 16"><path d="M6 12.5h4M6.5 14h3M8 2.5a4 4 0 0 0-2.4 7.2c.5.4.9 1 .9 1.6v-.3h3v.3c0-.6.4-1.2.9-1.6A4 4 0 0 0 8 2.5z"/></symbol>
+  <symbol id="i-send" viewBox="0 0 16 16"><path d="M8 13V3.5M4 7.5l4-4 4 4"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M6.6 5.8v4.4M9.4 5.8v4.4"/></symbol>
+  <symbol id="l-claude" viewBox="0 0 16 16"><path d="M8 1.8v4.4M8 9.8v4.4M1.8 8h4.4M9.8 8h4.4M3.6 3.6l3.1 3.1M9.3 9.3l3.1 3.1M12.4 3.6 9.3 6.7M6.7 9.3l-3.1 3.1" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" fill="none"/></symbol>
+  <symbol id="l-codex" viewBox="0 0 16 16"><rect x="1.5" y="1.5" width="13" height="13" rx="3.5" fill="currentColor"/><path d="m5 6 2 2-2 2M8.6 10.4H11" stroke="var(--bg)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+  <symbol id="l-opencode" viewBox="0 0 16 16"><rect x="2.5" y="2.5" width="11" height="11" rx="1" stroke="currentColor" stroke-width="2" fill="none"/><rect x="5.5" y="7.5" width="5" height="3.5" fill="currentColor"/></symbol>
+  <symbol id="l-gemini" viewBox="0 0 16 16"><path d="M8 1.5c.6 3.4 3.1 5.9 6.5 6.5-3.4.6-5.9 3.1-6.5 6.5-.6-3.4-3.1-5.9-6.5-6.5C4.9 7.4 7.4 4.9 8 1.5z" fill="currentColor"/></symbol>
+  <symbol id="l-linear" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.2" fill="currentColor"/><path d="M2.6 9.4 6.6 13.4M2.1 6.8l7.1 7.1M3.1 4.4l8.5 8.5M5 2.7l8.3 8.3" stroke="var(--surface)" stroke-width="0.9"/></symbol>
+  <symbol id="l-jira" viewBox="0 0 16 16"><path d="M8 1.6 14.4 8 8 14.4 1.6 8z" fill="currentColor" opacity="0.38"/><path d="M8 4.7 11.3 8 8 11.3 4.7 8z" fill="currentColor"/></symbol>
+  <symbol id="l-github" viewBox="0 0 16 16"><path fill="currentColor" d="M8 1.3a6.7 6.7 0 0 0-2.12 13.06c.34.06.46-.15.46-.32v-1.14c-1.86.4-2.25-.9-2.25-.9-.3-.77-.74-.98-.74-.98-.61-.41.05-.4.05-.4.67.05 1.02.69 1.02.69.6 1.02 1.57.73 1.95.56.06-.43.23-.73.42-.9-1.49-.17-3.05-.74-3.05-3.3 0-.73.26-1.33.69-1.8-.07-.17-.3-.85.06-1.77 0 0 .56-.18 1.84.69a6.4 6.4 0 0 1 3.36 0c1.28-.87 1.84-.69 1.84-.69.37.92.14 1.6.07 1.77.43.47.69 1.07.69 1.8 0 2.57-1.57 3.13-3.06 3.3.24.2.46.61.46 1.24v1.84c0 .18.12.39.47.32A6.7 6.7 0 0 0 8 1.3z"/></symbol>
+</svg>
+
+<div class="app" id="app">
+  <header class="titlebar">
+    <div class="lights" aria-hidden="true"><span></span><span></span><span></span></div>
+    <div class="tb-tools" aria-hidden="true"><svg class="i"><use href="#i-sidebar"/></svg><svg class="i"><use href="#i-arrow-l"/></svg><svg class="i"><use href="#i-arrow-r"/></svg></div>
+    <span class="tb-project"><svg class="i sm"><use href="#i-folder"/></svg>billing-api <span class="mono">main</span></span>
+    <div class="tb-right">
+      <span class="needs" id="tb-needs" hidden><svg class="i sm"><use href="#i-alert"/></svg><span>1 needs you</span></span>
+      <span class="num" id="tb-spend">$0.00 of $25 today</span>
+    </div>
+  </header>
+
+  <div class="frame">
+    <nav class="sidebar" aria-label="Workspace">
+      <div class="sb-nav">
+        <button class="sb-item" data-go="home"><svg class="i"><use href="#i-thread"/></svg>New thread</button>
+        <button class="sb-item"><svg class="i"><use href="#i-runs"/></svg>Runs</button>
+        <button class="sb-item"><svg class="i"><use href="#i-inbox"/></svg>Inbox<span class="count" id="sb-inbox">0</span></button>
+        <button class="sb-item"><svg class="i"><use href="#i-more"/></svg>More</button>
+      </div>
+
+      <div class="sb-head"><span>Projects</span><svg class="i sm"><use href="#i-plus"/></svg></div>
+      <div class="sb-sec">
+        <button class="sb-item" id="sb-tour-head" data-go="0"><svg class="i"><use href="#i-book"/></svg>Welcome to mini-ork</button>
+        <div class="sb-sub" id="sb-steps"></div>
+        <button class="sb-item"><svg class="i"><use href="#i-book"/></svg>billing-api</button>
+      </div>
+
+      <div class="sb-head"><span>Threads</span><svg class="i sm"><use href="#i-plus"/></svg></div>
+      <div class="sb-day">Today <svg class="i sm"><use href="#i-chev-d"/></svg></div>
+      <div class="sb-sec" id="sb-threads">
+        <button class="sb-item sb-thread" id="sb-demo-thread" hidden><span class="dot" id="sb-demo-dot"></span><span class="t">Retry failed webhook deliveries</span><span class="when">now</span></button>
+        <button class="sb-item sb-thread"><span class="dot" style="background:var(--green)"></span><span class="t">Bump pydantic to 2.9</span><span class="when">2h</span></button>
+      </div>
+      <div class="sb-day">Yesterday <svg class="i sm"><use href="#i-chev-r"/></svg></div>
+
+      <div class="sb-foot"><span class="avatar">Y</span><span>you</span><span style="color:var(--sub)">· this Mac</span></div>
+    </nav>
+
+    <main class="main" id="main">
+      <div class="crumbs">
+        <span>Welcome to mini-ork</span>
+        <span class="sep" aria-hidden="true"><svg class="i sm"><use href="#i-chev-r"/></svg></span>
+        <span class="here" id="crumb-here"></span>
+        <button class="skip" id="skip">Skip tour</button>
+      </div>
+
+      <div class="scroll" id="scroll">
+
+<!-- ═══ 1 · agents ═══ -->
+<section class="step" data-step="0" aria-labelledby="h-0">
+  <div class="lede">
+    <h1 id="h-0">Your coding agents, working as one team</h1>
+    <p>mini-ork plans each task, hands every step to the agent that suits it, and checks the work before it reaches you.</p>
+  </div>
+  <div class="group">
+    <h2>What mini-ork adds</h2>
+    <div class="box rows">
+      <div class="row"><svg class="i"><use href="#i-team"/></svg><div class="txt"><span class="t">Any agent, step by step</span><span class="d">Claude Code, Codex, OpenCode or Gemini CLI. One run can plan with one model and review with another.</span></div></div>
+      <div class="row"><svg class="i"><use href="#i-shield"/></svg><div class="txt"><span class="t">Checked before you see it</span><span class="d">Your tests are replayed on the change and a second model family reviews it. Every run ends with a verdict.</span></div></div>
+      <div class="row"><svg class="i"><use href="#i-fork"/></svg><div class="txt"><span class="t">Its own worktree</span><span class="d">Each run works in a separate git worktree, so your checkout is never touched.</span></div></div>
+      <div class="row"><svg class="i"><use href="#i-spark"/></svg><div class="txt"><span class="t">Better with every run</span><span class="d">When a run fails, the cause becomes a lesson that the next run reads first.</span></div></div>
+    </div>
+  </div>
+  <div class="group">
+    <div class="group-h"><h2>Main agent</h2><p class="hint">Writes the code in new runs. You can pick another agent for any run, and reviews always go to a different model family.</p></div>
+    <div class="box rows" role="radiogroup" aria-label="Main agent" id="agents">
+      <button class="row pick agent" role="radio" aria-checked="true" data-agent="claude"><svg class="logo claude"><use href="#l-claude"/></svg><span class="txt"><span class="t">Claude Code</span><span class="st"><svg class="i sm ok"><use href="#i-check"/></svg>Installed and signed in</span></span><span class="radio"></span></button>
+      <button class="row pick agent" role="radio" aria-checked="false" data-agent="codex"><svg class="logo codex"><use href="#l-codex"/></svg><span class="txt"><span class="t">Codex</span><span class="st"><svg class="i sm ok"><use href="#i-check"/></svg>Installed and signed in</span></span><span class="radio"></span></button>
+      <button class="row pick agent" role="radio" aria-checked="false" data-agent="opencode"><svg class="logo opencode"><use href="#l-opencode"/></svg><span class="txt"><span class="t">OpenCode</span><span class="st"><svg class="i sm warn"><use href="#i-alert"/></svg>Installed. Add a model key to use it.</span></span><span class="radio"></span></button>
+      <button class="row pick agent" role="radio" aria-checked="false" aria-disabled="true" data-agent="gemini" id="agent-gemini"><svg class="logo gemini"><use href="#l-gemini"/></svg><span class="txt"><span class="t">Gemini CLI</span><span class="st" id="gemini-st">Not found on this computer</span></span><span class="radio"></span></button>
+      <div class="box-foot"><button class="btn" id="recheck"><svg class="i sm" id="recheck-i"><use href="#i-refresh"/></svg>Check again</button><span>Checked on this computer. Nothing was sent to a model.</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ 2 · personalize ═══ -->
+<section class="step" data-step="1" aria-labelledby="h-1" hidden>
+  <div class="lede">
+    <h1 id="h-1">How do you want to follow a run?</h1>
+    <p>Choose how runs open, how the IDE looks, and how much it may spend in a day.</p>
+  </div>
+  <div class="group">
+    <h2>Run view</h2>
+    <div class="views" role="radiogroup" aria-label="Run view">
+      <button class="view on" role="radio" aria-checked="true" data-view="conversation">
+        <div class="mock" aria-hidden="true">
+          <span class="ask">Retry failed webhook deliveries</span>
+          <span class="worked"><svg class="i sm"><use href="#i-chev-r"/></svg>Worked<span>5 stages</span></span>
+          <p>Added backoff to <span class="mono" style="font-size:10.5px">deliver()</span>. The new test fails without the change and passes with it.</p>
+          <div class="chips"><span class="tag">webhooks.py <span class="add">+42</span> <span class="del">−7</span></span><span class="pill green"><span class="d8"></span>Proven</span></div>
+        </div>
+        <div class="cap"><svg class="i"><use href="#i-chat"/></svg><span><span class="t">Conversation</span><br><span class="d">mini-ork reports each stage in the thread, with the diff and the verdict.</span></span></div>
+      </button>
+      <button class="view" role="radio" aria-checked="false" data-view="graph">
+        <div class="mock" aria-hidden="true">
+          <div class="minigraph">
+            <span class="mg"><i></i>Plan</span><span class="mg-edge"></span>
+            <span class="mg"><i></i>Build</span><span class="mg-edge"></span>
+            <div class="mg-fork"><span class="mg run"><i></i>Tests</span><span class="mg run"><i></i>Review</span></div><span class="mg-edge"></span>
+            <span class="mg wait"><i></i>Deliver</span>
+          </div>
+          <span class="worked" style="justify-content:space-between"><span>Claude Code · Codex · Gemini</span><span class="num">$0.31</span></span>
+        </div>
+        <div class="cap"><svg class="i"><use href="#i-graph"/></svg><span><span class="t">Graph</span><br><span class="d">The run as a live map of steps. Click a step to see its agent, output and cost.</span></span></div>
+      </button>
+    </div>
+  </div>
+  <div class="group">
+    <h2>Color mode</h2>
+    <div class="themes" role="radiogroup" aria-label="Color mode">
+      <button class="theme on" role="radio" aria-checked="true" data-theme-pick="system">
+        <div class="sw" aria-hidden="true"><div class="dk"><div class="sbar"><i class="a"></i><i></i><i></i></div><div class="pane"><i></i><i style="width:70%"></i><i class="g" style="width:50%"></i></div></div><div class="lt"><div class="sbar"><i class="a"></i><i></i><i></i></div><div class="pane"><i></i><i style="width:70%"></i><i class="g" style="width:50%"></i></div></div></div>
+        <div class="cap"><svg class="i"><use href="#i-monitor"/></svg><span><span class="t">System</span><br><span class="d">Follows your Mac</span></span></div>
+      </button>
+      <button class="theme" role="radio" aria-checked="false" data-theme-pick="dark">
+        <div class="sw" aria-hidden="true"><div class="dk"><div class="sbar"><i class="a"></i><i></i><i></i></div><div class="pane"><i></i><i style="width:70%"></i><i class="g" style="width:50%"></i><i style="width:85%"></i></div></div></div>
+        <div class="cap"><svg class="i"><use href="#i-moon"/></svg><span><span class="t">Dark</span><br><span class="d">One Dark</span></span></div>
+      </button>
+      <button class="theme" role="radio" aria-checked="false" data-theme-pick="light">
+        <div class="sw" aria-hidden="true"><div class="lt"><div class="sbar"><i class="a"></i><i></i><i></i></div><div class="pane"><i></i><i style="width:70%"></i><i class="g" style="width:50%"></i><i style="width:85%"></i></div></div></div>
+        <div class="cap"><svg class="i"><use href="#i-sun"/></svg><span><span class="t">Light</span><br><span class="d">One Light</span></span></div>
+      </button>
+    </div>
+  </div>
+  <div class="group">
+    <h2>Daily spend limit</h2>
+    <div class="box spend">
+      <div class="seg" role="radiogroup" aria-label="Daily spend limit" id="budget">
+        <button role="radio" aria-checked="false" data-budget="10">$10</button>
+        <button role="radio" aria-checked="true" data-budget="25">$25</button>
+        <button role="radio" aria-checked="false" data-budget="50">$50</button>
+        <button role="radio" aria-checked="false" data-budget="0">No limit</button>
+      </div>
+      <p class="hint" id="budget-hint">Runs pause when today's spend reaches $25. You can resume a paused run.</p>
+    </div>
+  </div>
+  <p class="foot-note">You can change these at any time in <button class="link">Settings</button>.</p>
+</section>
+
+<!-- ═══ 3 · tickets ═══ -->
+<section class="step wide" data-step="2" aria-labelledby="h-2" hidden>
+  <div class="lede">
+    <h1 id="h-2">Hand your tickets to mini-ork</h1>
+    <p>Pick a ticket. mini-ork plans it, builds it in its own worktree, checks it, and opens the pull request.</p>
+  </div>
+  <span class="example">Example run</span>
+  <div class="flow">
+    <div class="flow-col"><small><span>1</span>Ticket</small>
+      <div class="fcard">
+        <div class="top"><svg class="logo linear" style="width:14px;height:14px"><use href="#l-linear"/></svg><span class="mono">LIN-482</span><span class="pill blue"><span class="d8"></span>In review</span></div>
+        <div class="title">Retry failed webhook deliveries with backoff</div>
+        <div class="meta"><svg class="i sm"><use href="#i-runs"/></svg>Handed to mini-ork</div>
+      </div>
+    </div>
+    <div class="flow-col"><small><span>2</span>Run</small>
+      <div class="fcard">
+        <div class="top"><span class="mono">code-fix</span><span class="pill green"><span class="d8"></span>Proven</span></div>
+        <span class="tag" style="align-self:flex-start"><svg class="i sm"><use href="#i-branch"/></svg>lin-482-webhook-retry</span>
+        <div class="ticks">
+          <div><svg class="i sm"><use href="#i-check-c"/></svg>Planned 3 changes</div>
+          <div><svg class="i sm"><use href="#i-check-c"/></svg>Edited 4 files · <span class="add">+112</span> <span class="del">−9</span></div>
+          <div><svg class="i sm"><use href="#i-check-c"/></svg>Tests replayed: 38 passed</div>
+          <div><svg class="i sm"><use href="#i-check-c"/></svg>Reviewed by a second model</div>
+        </div>
+        <div class="meta mono">$0.42 · 6m 12s</div>
+      </div>
+    </div>
+    <div class="flow-col"><small><span>3</span>Pull request</small>
+      <div class="fcard lift">
+        <div class="top"><svg class="i sm" style="color:var(--green)"><use href="#i-pr"/></svg><span class="mono" style="color:var(--accent-text)">#214</span><span>Open</span><span class="pill grey" style="margin-left:auto"><svg class="i sm spin"><use href="#i-refresh"/></svg>CI</span></div>
+        <div class="title">fix(webhooks): retry failed deliveries with backoff</div>
+        <div class="meta"><span class="pill blue"><svg class="i sm"><use href="#i-ticket"/></svg>Linked to LIN-482</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="group">
+    <p class="connect-h">Connect a tracker so mini-ork can pick up your tickets</p>
+    <div class="box rows trk">
+      <div class="row"><svg class="logo linear"><use href="#l-linear"/></svg><span class="t">Linear</span><button class="btn" data-connect="linear">Connect</button></div>
+      <div class="row"><svg class="logo jira"><use href="#l-jira"/></svg><span class="t">Jira</span><button class="btn" data-connect="jira">Connect</button></div>
+      <div class="row"><svg class="logo github"><use href="#l-github"/></svg><span class="t">GitHub Issues</span><span class="later">Comes with GitHub, next step</span></div>
+      <div class="terminal-note" id="trk-note" hidden><svg class="i sm"><use href="#i-terminal"/></svg><span id="trk-note-t"></span></div>
+    </div>
+    <p class="hint" style="display:flex;gap:6px;align-items:center"><svg class="i sm"><use href="#i-lock"/></svg>Tokens go to the mini-ork vault, never into a config file.</p>
+  </div>
+</section>
+
+<!-- ═══ 4 · github ═══ -->
+<section class="step wide" data-step="3" aria-labelledby="h-3" hidden>
+  <div class="lede">
+    <h1 id="h-3">Every run, with what's waiting on you</h1>
+    <p>Your runs and their pull requests on one board: what needs your review, what is still running, and what is ready to merge.</p>
+  </div>
+  <span class="example">Example board</span>
+  <div class="box board">
+    <div class="b-list">
+      <div class="b-grp"><svg class="i sm"><use href="#i-chev-d"/></svg><b>Needs you</b><span class="num">2</span></div>
+      <button class="b-row sel"><svg class="i sm" style="color:var(--green)"><use href="#i-pr"/></svg><span class="txt"><span class="t">fix(webhooks): retry failed deliveries with backoff</span><span class="m"><span>billing-api</span><span class="mono">#214</span><span class="pill green"><span class="d8"></span>Proven</span><span>Review requested</span></span></span></button>
+      <button class="b-row"><svg class="i sm" style="color:var(--green)"><use href="#i-pr"/></svg><span class="txt"><span class="t">feat(api): paginate the invoices endpoint</span><span class="m"><span>billing-api</span><span class="mono">#211</span><span class="pill yellow"><span class="d8"></span>Unverified</span><span>No test reaches the new code</span></span></span></button>
+      <div class="b-grp"><svg class="i sm"><use href="#i-chev-d"/></svg><b>Running</b><span class="num">1</span></div>
+      <button class="b-row"><svg class="i sm" style="color:var(--accent)"><use href="#i-half"/></svg><span class="txt"><span class="t">chore: bump pydantic to 2.9</span><span class="m"><span>web-dashboard</span><span>Checking · stage 3 of 5</span><span class="mono">$0.18</span></span></span></button>
+      <div class="b-grp"><svg class="i sm"><use href="#i-chev-r"/></svg><b>Ready to merge</b><span class="num">3</span></div>
+    </div>
+    <div class="b-detail">
+      <div class="bar"><button class="btn"><svg class="i sm"><use href="#i-chat"/></svg>Open thread</button><svg class="i sm" style="margin-left:auto"><use href="#i-ext"/></svg></div>
+      <div class="title">fix(webhooks): retry failed deliveries with backoff</div>
+      <dl class="kv">
+        <dt><svg class="i sm"><use href="#i-book"/></svg>Repository</dt><dd>acme/billing-api <span class="mono" style="color:var(--accent-text)">#214</span></dd>
+        <dt><svg class="i sm"><use href="#i-shield"/></svg>Verdict</dt><dd><span class="pill green"><span class="d8"></span>Proven</span></dd>
+        <dt><svg class="i sm"><use href="#i-check-c"/></svg>Tests</dt><dd>38 passed, replayed on the change</dd>
+        <dt><svg class="i sm"><use href="#i-team"/></svg>Reviewed by</dt><dd>Claude Code, a different family from the author</dd>
+        <dt><svg class="i sm"><use href="#i-gauge"/></svg>Spend</dt><dd class="mono">$0.42</dd>
+        <dt><svg class="i sm"><use href="#i-branch"/></svg>Branch</dt><dd class="mono">lin-482-webhook-retry</dd>
+      </dl>
+      <div class="acts"><button class="btn primary"><svg class="i sm"><use href="#i-merge"/></svg>Merge</button><button class="btn">Request changes</button></div>
+    </div>
+  </div>
+  <div class="box gh">
+    <svg class="logo github"><use href="#l-github"/></svg>
+    <div class="txt"><span class="t">Connect GitHub</span><span class="d" id="gh-d">Found a GitHub sign-in from the gh CLI on this computer.</span></div>
+    <span id="gh-state"><span class="pill green"><svg class="i sm"><use href="#i-check"/></svg>Connected as @you</span></span>
+  </div>
+</section>
+
+<!-- ═══ 5 · folders ═══ -->
+<section class="step" data-step="4" aria-labelledby="h-4" hidden>
+  <div class="lede">
+    <h1 id="h-4">Which folders do you work in?</h1>
+    <p>These come from your recent Claude Code and Codex history. mini-ork adds a small <span class="mono">.mini-ork</span> folder to each one you pick and leaves your code alone.</p>
+  </div>
+  <span class="example">Example folders</span>
+  <div class="box rows fold" id="folders">
+    <div class="fold-h"><span>Recent project folders</span><button class="link" id="sel-all">Select all</button></div>
+    <button class="row pick" role="checkbox" aria-checked="true" data-f><span class="check"><svg class="i"><use href="#i-check"/></svg></span><span class="txt"><span class="path">~/code/billing-api</span><span class="src">Claude Code · Codex</span></span></button>
+    <button class="row pick" role="checkbox" aria-checked="true" data-f><span class="check"><svg class="i"><use href="#i-check"/></svg></span><span class="txt"><span class="path">~/code/web-dashboard</span><span class="src">Claude Code</span></span></button>
+    <button class="row pick" role="checkbox" aria-checked="true" aria-disabled="true"><span class="check"><svg class="i"><use href="#i-check"/></svg></span><span class="txt"><span class="path">~/code/mini-ork-playground</span><span class="src">Claude Code · Codex</span></span><span class="pill green">Already set up</span></button>
+    <button class="row pick" role="checkbox" aria-checked="false" data-f><span class="check"><svg class="i"><use href="#i-check"/></svg></span><span class="txt"><span class="path">~/work/data-pipeline</span><span class="src">Codex</span></span></button>
+    <button class="row pick" role="checkbox" aria-checked="false" data-f><span class="check"><svg class="i"><use href="#i-check"/></svg></span><span class="txt"><span class="path">~/code/infra</span><span class="src">Codex</span></span></button>
+    <button class="row pick" role="checkbox" aria-checked="false" data-f><span class="check"><svg class="i"><use href="#i-check"/></svg></span><span class="txt"><span class="path">~/code/mobile-app</span><span class="src">Claude Code</span></span></button>
+    <button class="row pick" role="checkbox" aria-checked="false" data-f><span class="check"><svg class="i"><use href="#i-check"/></svg></span><span class="txt"><span class="path">~/sandbox/scratch</span><span class="src">Claude Code</span></span></button>
+    <button class="row pick browse"><svg class="i"><use href="#i-plus"/></svg>Browse for a folder…</button>
+    <div class="box-foot"><span>Found 7 folders in your agent history.</span><span style="margin-left:auto" id="f-count">2 new folders selected</span></div>
+  </div>
+</section>
+
+<!-- ═══ 6 · epics ═══ -->
+<section class="step" data-step="5" aria-labelledby="h-5" hidden>
+  <div class="lede">
+    <h1 id="h-5">Epics keep bigger work in order</h1>
+    <p>An epic is one goal split into tasks. mini-ork starts each task as soon as the tasks it depends on are done.</p>
+  </div>
+  <div class="box tree" aria-label="An example epic">
+    <div class="node root"><svg class="i"><use href="#i-epic"/></svg>Webhook reliability</div>
+    <div class="node l1"><svg class="i sm"><use href="#i-chev-d"/></svg><svg class="i sm"><use href="#i-folder"/></svg>Done</div>
+    <div class="node l2"><svg class="i sm" style="color:var(--green)"><use href="#i-check-c"/></svg>Log every delivery attempt<span class="k">LIN-479</span><span class="later">merged #209</span></div>
+    <div class="node l1"><svg class="i sm"><use href="#i-chev-d"/></svg><svg class="i sm"><use href="#i-folder"/></svg>In progress</div>
+    <div class="node l2"><svg class="i sm" style="color:var(--accent)"><use href="#i-half"/></svg>Retry failed deliveries<span class="k">LIN-482</span></div>
+    <div class="node l3"><svg class="logo claude" style="width:13px;height:13px"><use href="#l-claude"/></svg>Thread: retry with backoff</div>
+    <div class="node l3"><svg class="i sm" style="color:var(--green)"><use href="#i-pr"/></svg>fix(webhooks): retry failed deliveries<span class="pill green" style="margin-left:4px">Proven</span></div>
+    <div class="node l1"><svg class="i sm"><use href="#i-chev-d"/></svg><svg class="i sm"><use href="#i-folder"/></svg>Waiting</div>
+    <div class="node l2"><svg class="i sm"><use href="#i-circle"/></svg>Alert when deliveries keep failing<span class="k">LIN-483</span><span class="later">after LIN-482</span></div>
+    <span class="cap-r">An example epic, as it appears in your sidebar</span>
+  </div>
+  <div class="group">
+    <h2>How epics work</h2>
+    <div class="box rows">
+      <div class="row"><svg class="i"><use href="#i-book"/></svg><div class="txt"><span class="t">One epic per goal</span><span class="d">A feature, a migration or a clean-up.</span></div></div>
+      <div class="row"><svg class="i"><use href="#i-runs"/></svg><div class="txt"><span class="t">Tasks wait their turn</span><span class="d">The scheduler starts a task when everything it depends on is done, and stays inside your daily spend limit.</span></div></div>
+      <div class="row"><svg class="i"><use href="#i-terminal"/></svg><div class="txt"><span class="t">Start from a roadmap</span><span class="d">Write the plan as markdown and mini-ork turns it into tasks: <span class="mono">mini-ork epics ingest ROADMAP.md</span></span></div></div>
+    </div>
+  </div>
+  <button class="watch" data-go="6"><svg class="i"><use href="#i-play"/></svg><span class="txt"><span class="t">Watch a run</span><span class="d">The next screen follows one run from request to verdict: planning, editing, testing and review.</span></span><svg class="i"><use href="#i-arrow-r"/></svg></button>
+</section>
+
+<!-- ═══ 7 · demo ═══ -->
+<section class="step demo" data-step="6" aria-labelledby="h-6" hidden>
+  <h1 id="h-6" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">Watch a run</h1>
+  <div class="stamp">Today 10:24 · demo thread</div>
+  <div class="ask-b">Retry failed webhook deliveries with exponential backoff (LIN-482)</div>
+  <div class="reply">
+    <p>This is a code fix, so I'm running the <b>code-fix</b> recipe in a new worktree, <span class="tag"><svg class="i sm"><use href="#i-branch"/></svg>lin-482-webhook-retry</span>.</p>
+    <div class="worked-h"><svg class="i sm"><use href="#i-chev-d"/></svg>Stages<span class="num" id="demo-count">0 of 5 done</span></div>
+    <ol class="stages" id="stages">
+      <li data-s="wait"><svg class="i sm st-i"><use href="#i-circle"/></svg><span class="st-n">Plan</span><span class="st-d"><span class="who">Claude Code</span> · 3 changes: a retry policy, use it in <span class="mono">deliver()</span>, and a test that fails today.</span><span class="st-t mono">48s</span></li>
+      <li data-s="wait"><svg class="i sm st-i"><use href="#i-circle"/></svg><span class="st-n">Build</span><span class="st-d"><span class="who">Codex</span> · Edited 4 files, <span class="add">+112</span> <span class="del">−9</span></span><span class="st-t mono">3m 02s</span></li>
+      <li data-s="wait"><svg class="i sm st-i"><use href="#i-circle"/></svg><span class="st-n">Check</span><span class="st-d"><span class="who">Your tests</span> · 38 passed on the change. The new test fails without it.</span><span class="st-t mono">1m 20s</span></li>
+      <li data-s="wait"><svg class="i sm st-i"><use href="#i-circle"/></svg><span class="st-n">Review</span><span class="st-d"><span class="who">Claude Code</span> · A different family from the author read the diff: no findings.</span><span class="st-t mono">54s</span></li>
+      <li data-s="wait"><svg class="i sm st-i"><use href="#i-circle"/></svg><span class="st-n">Deliver</span><span class="st-d">Opened pull request <span class="mono" style="color:var(--accent-text)">#214</span> and linked it to LIN-482.</span><span class="st-t mono">8s</span></li>
+    </ol>
+    <div class="ev reveal" id="ev-verdict" hidden>
+      <div class="verdict">
+        <svg class="i"><use href="#i-shield"/></svg>
+        <div class="txt">
+          <span class="v">Proven</span>
+          <span class="why">The fix is real: the new test fails before the change and passes after it, and the reviewer found nothing to change.</span>
+          <span class="meta mono">6m 12s · $0.42 · 2 model families</span>
+          <span class="acts"><button class="btn primary"><svg class="i sm"><use href="#i-pr"/></svg>Open pull request</button><button class="btn"><svg class="i sm"><use href="#i-graph"/></svg>Show steps</button></span>
+        </div>
+      </div>
+    </div>
+    <p class="ev reveal lesson" id="ev-lesson" hidden><svg class="i sm"><use href="#i-bulb"/></svg><span>Lesson saved: webhook tests need the fake clock. The next run in this project reads it first.</span></p>
+    <p class="ev reveal" id="ev-ask" hidden>LIN-483 was waiting on this ticket. Want me to start it now?</p>
+  </div>
+  <div class="demo-bar" id="demo-bar"><svg class="i sm" id="demo-bar-i"><use href="#i-play"/></svg><span id="demo-bar-t">The demo is running. Each stage appears as it finishes.</span><button class="btn ghost" id="replay"><svg class="i sm"><use href="#i-refresh"/></svg>Replay</button></div>
+  <div class="composer">
+    <textarea id="demo-input" rows="1" placeholder="Ask mini-ork to fix, build or check something" aria-label="Message mini-ork"></textarea>
+    <div class="c-row"><span class="c-agent" data-agent-chip><svg class="logo claude"><use href="#l-claude"/></svg><span>Claude Code</span><svg class="i sm"><use href="#i-chev-d"/></svg></span><span class="tag"><svg class="i sm"><use href="#i-branch"/></svg>main</span><span class="num" data-spend-chip>$0.42 of $25 today</span><span class="send" aria-hidden="true"><svg class="i sm"><use href="#i-send"/></svg></span></div>
+  </div>
+</section>
+
+<!-- ═══ home, after the tour ═══ -->
+<section class="step home" data-step="home" aria-labelledby="h-home" hidden>
+  <div class="lede">
+    <h1 id="h-home">What should mini-ork work on?</h1>
+    <p>Describe a bug, a feature or a check. mini-ork picks the recipe and the agents and reports back in this thread.</p>
+  </div>
+  <div class="composer">
+    <textarea id="home-input" rows="3" placeholder="Fix the flaky retry test in the dispatcher…" aria-label="Message mini-ork"></textarea>
+    <div class="c-row"><span class="c-agent" data-agent-chip><svg class="logo claude"><use href="#l-claude"/></svg><span>Claude Code</span><svg class="i sm"><use href="#i-chev-d"/></svg></span><span class="tag"><svg class="i sm"><use href="#i-folder"/></svg>billing-api</span><span class="tag"><svg class="i sm"><use href="#i-branch"/></svg>main</span><span class="num" data-spend-chip>$0.42 of $25 today</span><span class="send" aria-hidden="true"><svg class="i sm"><use href="#i-send"/></svg></span></div>
+  </div>
+  <div class="group">
+    <h2>Try one of these</h2>
+    <div class="box rows sugg">
+      <button class="row pick" data-sugg="Fix the failing test in tests/test_invoices.py"><svg class="i"><use href="#i-check-c"/></svg><span class="txt"><span class="t">Fix the failing test in tests/test_invoices.py</span><span class="d">Runs the code-fix recipe and proves the fix with your tests.</span></span><span class="k">code-fix</span></button>
+      <button class="row pick" data-sugg="Turn ROADMAP.md into an epic"><svg class="i"><use href="#i-epic"/></svg><span class="txt"><span class="t">Turn ROADMAP.md into an epic</span><span class="d">Splits the plan into tasks with their dependencies.</span></span><span class="k">epics</span></button>
+      <button class="row pick" data-sugg="Find exception handlers that silently swallow errors"><svg class="i"><use href="#i-search"/></svg><span class="txt"><span class="t">Find exception handlers that silently swallow errors</span><span class="d">An audit across the repo, with each finding checked before it is reported.</span></span><span class="k">silent-catch-audit</span></button>
+    </div>
+  </div>
+  <button class="reopen" data-go="0"><svg class="i sm"><use href="#i-book"/></svg>Reopen the welcome tour</button>
+</section>
+
+      </div>
+      <button class="nav-card back" id="nav-back" hidden><small><svg class="i sm" style="display:inline;vertical-align:-2px"><use href="#i-arrow-l"/></svg> Back</small><b id="nav-back-t"></b></button>
+      <button class="nav-card next" id="nav-next"><small id="nav-next-s">Next</small><b><span id="nav-next-t"></span><svg class="i sm"><use href="#i-arrow-r"/></svg></b></button>
+    </main>
+  </div>
+</div>
+<script>
+(() => {
+  const STEPS = [
+    { name: "Choose your agents", icon: "i-team" },
+    { name: "Personalize", icon: "i-sliders" },
+    { name: "Connect ticket tracker", icon: "i-ticket" },
+    { name: "Connect GitHub", icon: "i-pr" },
+    { name: "Choose folders", icon: "i-folder" },
+    { name: "Organize your work", icon: "i-epic" },
+    { name: "Watch a run", icon: "i-play" },
+  ];
+  const AGENTS = {
+    claude: { name: "Claude Code", logo: "l-claude", cls: "claude" },
+    codex: { name: "Codex", logo: "l-codex", cls: "codex" },
+    opencode: { name: "OpenCode", logo: "l-opencode", cls: "opencode" },
+  };
+  const KEY = "mini-ork-welcome-tour";
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const icon = (id, cls = "i sm") => `<svg class="${cls}"><use href="#${id}"/></svg>`;
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const state = { step: 0, done: [], agent: "claude", view: "conversation", theme: "system", budget: 25, spent: 0 };
+  try { Object.assign(state, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (_) { /* storage blocked: start fresh */ }
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (_) { /* per-viewer convenience only */ } };
+
+  // ── chrome that reflects state ──────────────────────────
+  function money() {
+    const cap = state.budget ? `$${state.budget}` : "no limit";
+    const txt = `$${state.spent.toFixed(2)} of ${cap} today`;
+    $("#tb-spend").textContent = state.budget ? txt : `$${state.spent.toFixed(2)} today`;
+    $$("[data-spend-chip]").forEach(el => { el.textContent = state.budget ? txt : `$${state.spent.toFixed(2)} today`; });
+  }
+  function agentChips() {
+    const a = AGENTS[state.agent] || AGENTS.claude;
+    $$("[data-agent-chip]").forEach(el => {
+      el.innerHTML = `<svg class="logo ${a.cls}"><use href="#${a.logo}"/></svg><span>${a.name}</span>${icon("i-chev-d")}`;
+    });
+  }
+  // `boot` leaves the root alone on "system": the viewer may have stamped its
+  // own data-theme, and only an explicit pick in step 2 should override it.
+  function applyTheme(boot = false) {
+    const root = document.documentElement;
+    if (state.theme !== "system") root.setAttribute("data-theme", state.theme);
+    else if (!boot) root.removeAttribute("data-theme");
+    $$("[data-theme-pick]").forEach(b => {
+      const on = b.dataset.themePick === state.theme;
+      b.classList.toggle("on", on); b.setAttribute("aria-checked", on);
+    });
+  }
+  function sidebar() {
+    const home = state.step === "home";
+    $("#sb-steps").innerHTML = STEPS.map((s, i) => {
+      const done = state.done.includes(i);
+      const on = state.step === i;
+      return `<button class="sb-item sb-step${done ? " done" : ""}${on ? " on" : ""}" data-go="${i}" aria-current="${on ? "step" : "false"}">${icon(done ? "i-check-c" : s.icon)}${i + 1}. ${s.name}</button>`;
+    }).join("");
+    // A finished tour folds to one line: the sidebar keeps room for real work.
+    const complete = STEPS.every((_, i) => state.done.includes(i));
+    $("#sb-steps").hidden = complete && home;
+    const head = $("#sb-tour-head");
+    head.classList.toggle("done", complete);
+    head.innerHTML = `${icon(complete ? "i-check-c" : "i-book", "i")}Welcome to mini-ork${complete ? `<span class="count">Done</span>` : ""}`;
+    $$(".sb-nav .sb-item")[0].classList.toggle("on", home);
+  }
+
+  // ── navigation ─────────────────────────────────────────
+  let timers = [];
+  const clearTimers = () => { timers.forEach(clearTimeout); timers = []; };
+
+  function go(target) {
+    const to = target === "home" ? "home" : Number(target);
+    if (typeof state.step === "number" && typeof to === "number" && to > state.step && !state.done.includes(state.step)) state.done.push(state.step);
+    state.step = to;
+    clearTimers();
+    $$("[data-step]").forEach(sec => { sec.hidden = sec.dataset.step !== String(to); });
+    const home = to === "home";
+    $(".crumbs > span:first-child").textContent = home ? "billing-api" : "Welcome to mini-ork";
+    $("#crumb-here").innerHTML = home ? `${icon("i-thread")}New thread` : `${icon(STEPS[to].icon)}${to + 1}. ${STEPS[to].name}`;
+    $("#skip").hidden = home;
+
+    const back = $("#nav-back"), next = $("#nav-next");
+    back.hidden = home || to === 0;
+    if (!back.hidden) $("#nav-back-t").textContent = STEPS[to - 1].name;
+    next.hidden = home;
+    next.classList.toggle("finish", to === 6);
+    if (!home) {
+      $("#nav-next-s").textContent = to === 6 ? "Finish" : to === 4 ? folderLabel() : "Next";
+      $("#nav-next-t").textContent = to === 6 ? "Get started" : STEPS[to + 1].name;
+    }
+    sidebar();
+    $("#scroll").scrollTop = 0;
+    if (to === 6) playDemo();
+    save();
+  }
+  function next() {
+    if (state.step === "home") return;
+    if (state.step === 6) { STEPS.forEach((_, i) => { if (!state.done.includes(i)) state.done.push(i); }); go("home"); }
+    else go(state.step + 1);
+  }
+  function back() { if (typeof state.step === "number" && state.step > 0) go(state.step - 1); }
+
+  document.addEventListener("click", e => {
+    const g = e.target.closest("[data-go]");
+    if (g) { go(g.dataset.go); return; }
+  });
+  $("#nav-next").addEventListener("click", next);
+  $("#nav-back").addEventListener("click", back);
+  $("#skip").addEventListener("click", () => go("home"));
+  document.addEventListener("keydown", e => {
+    if (e.target.closest("textarea, input")) return;
+    if (e.key === "ArrowRight") next();
+    if (e.key === "ArrowLeft") back();
+  });
+
+  // ── step 1: agents ─────────────────────────────────────
+  $$("#agents [data-agent]").forEach(row => row.addEventListener("click", () => {
+    if (row.getAttribute("aria-disabled") === "true") return;
+    state.agent = row.dataset.agent;
+    $$("#agents [data-agent]").forEach(r => r.setAttribute("aria-checked", r === row));
+    agentChips(); save();
+  }));
+  $("#recheck").addEventListener("click", () => {
+    const i = $("#recheck-i"), st = $("#gemini-st");
+    i.classList.add("spin"); st.textContent = "Checking…";
+    setTimeout(() => {
+      i.classList.remove("spin");
+      st.innerHTML = `Still not found. Install it with <span class="mono">npm i -g @google/gemini-cli</span>, then check again.`;
+    }, reduced ? 0 : 900);
+  });
+
+  // ── step 2: personalize ────────────────────────────────
+  $$("[data-view]").forEach(b => b.addEventListener("click", () => {
+    state.view = b.dataset.view;
+    $$("[data-view]").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-checked", x === b); });
+    save();
+  }));
+  $$("[data-theme-pick]").forEach(b => b.addEventListener("click", () => { state.theme = b.dataset.themePick; applyTheme(); save(); }));
+  $$("[data-budget]").forEach(b => b.addEventListener("click", () => {
+    state.budget = Number(b.dataset.budget);
+    $$("[data-budget]").forEach(x => x.setAttribute("aria-checked", x === b));
+    $("#budget-hint").textContent = state.budget
+      ? `Runs pause when today's spend reaches $${state.budget}. You can resume a paused run.`
+      : "Runs never pause for spend. The title bar still shows what today has cost.";
+    money(); save();
+  }));
+
+  // ── step 3: trackers ───────────────────────────────────
+  const TRK = { linear: "Linear", jira: "Jira" };
+  $$("[data-connect]").forEach(b => b.addEventListener("click", () => {
+    const id = b.dataset.connect;
+    b.disabled = true; b.textContent = "Opening terminal…";
+    $("#trk-note").hidden = false;
+    $("#trk-note-t").innerHTML = `A terminal opens and runs <span class="mono">mini-ork pm add ${id} --token-stdin</span>. Paste your ${TRK[id]} API token there; it never appears on screen.`;
+    setTimeout(() => { b.outerHTML = `<span class="pill green">${icon("i-check")}Connected</span>`; }, reduced ? 0 : 1400);
+  }));
+
+  // ── step 5: folders ────────────────────────────────────
+  const picked = () => $$("#folders [data-f]").filter(r => r.getAttribute("aria-checked") === "true").length;
+  function folderLabel() { const n = picked(); return n ? `Set up ${n} folder${n === 1 ? "" : "s"}` : "Skip folders"; }
+  function folderCount() {
+    const n = picked();
+    $("#f-count").textContent = `${n} new folder${n === 1 ? "" : "s"} selected`;
+    if (state.step === 4) $("#nav-next-s").textContent = folderLabel();
+  }
+  $$("#folders [data-f]").forEach(r => r.addEventListener("click", () => {
+    r.setAttribute("aria-checked", r.getAttribute("aria-checked") !== "true"); folderCount();
+  }));
+  $("#sel-all").addEventListener("click", () => {
+    const all = picked() < $$("#folders [data-f]").length;
+    $$("#folders [data-f]").forEach(r => r.setAttribute("aria-checked", all));
+    $("#sel-all").textContent = all ? "Clear" : "Select all";
+    folderCount();
+  });
+
+  // ── step 7: demo run ───────────────────────────────────
+  const COST = [0.06, 0.21, 0.27, 0.40, 0.42];
+  function stage(li, s) {
+    li.dataset.s = s;
+    li.querySelector(".st-i").innerHTML = `<use href="#${s === "done" ? "i-check-c" : s === "run" ? "i-half" : "i-circle"}"/>`;
+  }
+  function reveal(el) {
+    el.hidden = false;
+    if (reduced) return;
+    el.setAttribute("data-pending", "");
+    requestAnimationFrame(() => requestAnimationFrame(() => el.removeAttribute("data-pending")));
+  }
+  function setDot(color) { $("#sb-demo-thread").hidden = false; $("#sb-demo-dot").style.background = color; }
+  function finished() {
+    ["#ev-verdict", "#ev-lesson", "#ev-ask"].forEach((s, i) => timers.push(setTimeout(() => reveal($(s)), reduced ? 0 : i * 350)));
+    $("#demo-bar-i").innerHTML = `<use href="#i-pause"/>`;
+    $("#demo-bar-t").textContent = "The demo is paused so you can look around.";
+    $("#tb-needs").hidden = false; $("#sb-inbox").textContent = "1";
+    setDot("var(--green)");
+  }
+  function playDemo() {
+    clearTimers();
+    const lis = $$("#stages li");
+    lis.forEach(li => stage(li, "wait"));
+    ["#ev-verdict", "#ev-lesson", "#ev-ask"].forEach(s => { $(s).hidden = true; });
+    $("#demo-bar-i").innerHTML = `<use href="#i-play"/>`;
+    $("#demo-bar-t").textContent = "The demo is running. Each stage appears as it finishes.";
+    $("#tb-needs").hidden = true; $("#sb-inbox").textContent = "0";
+    state.spent = 0; money(); setDot("var(--accent)");
+    const count = n => { $("#demo-count").textContent = `${n} of 5 done`; };
+    count(0);
+    if (reduced) {
+      lis.forEach(li => stage(li, "done")); count(5); state.spent = 0.42; money(); finished(); return;
+    }
+    lis.forEach((li, i) => {
+      timers.push(setTimeout(() => stage(li, "run"), 300 + i * 1250));
+      timers.push(setTimeout(() => { stage(li, "done"); count(i + 1); state.spent = COST[i]; money(); }, 1250 + i * 1250));
+    });
+    timers.push(setTimeout(finished, 1350 + lis.length * 1250));
+  }
+  $("#replay").addEventListener("click", playDemo);
+
+  // ── home ───────────────────────────────────────────────
+  $$("[data-sugg]").forEach(b => b.addEventListener("click", () => { const t = $("#home-input"); t.value = b.dataset.sugg; t.focus(); }));
+
+  // ── boot ───────────────────────────────────────────────
+  $$("#agents [data-agent]").forEach(r => r.setAttribute("aria-checked", r.dataset.agent === state.agent));
+  $$("[data-view]").forEach(x => { const on = x.dataset.view === state.view; x.classList.toggle("on", on); x.setAttribute("aria-checked", on); });
+  $$("[data-budget]").forEach(x => x.setAttribute("aria-checked", Number(x.dataset.budget) === state.budget));
+  // `#3` opens step 4, `#home` the home view; `-dark` / `-light` pins a theme.
+  const hash = location.hash.match(/^#(\d|home)(?:-(dark|light))?$/);
+  if (hash) {
+    state.step = hash[1] === "home" ? "home" : Math.min(Number(hash[1]), 6);
+    if (hash[2]) state.theme = hash[2];
+  }
+  applyTheme(true); agentChips(); money(); folderCount();
+  go(state.step);
+})();
+</script>

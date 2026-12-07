@@ -15,6 +15,7 @@
 //! - `page`: every activity page and run tab, rendered from
 //!   `mini-ork board page <key>` JSON
 //! - `store`: one `mini-ork board` poller per workspace + page actions
+//! - `welcome`: the first-run tour, and the map of every area of mini-ork
 //!
 //! mini-ork stays the source of truth: the shell is a view over its CLI.
 
@@ -39,6 +40,7 @@ mod store;
 mod threads;
 mod thumb;
 mod title_bar;
+mod welcome;
 
 pub use sidebar::MiniOrkSidebar;
 
@@ -68,6 +70,7 @@ pub fn init(cx: &mut App) {
     status::init(cx);
     jump::init(cx);
     run_panel::init(cx);
+    welcome::init(cx);
     apply_ide_defaults(cx);
 }
 
