@@ -74,13 +74,45 @@ const DEMO_STEP: usize = 7;
 /// The view after the last step: every area of mini-ork and where it lives.
 const EXPLORE: usize = STEPS.len();
 
-/// Agents a run can hand a step to: (label, lane for the mark, executable).
-const AGENTS: [(&str, &str, &str); 4] = [
-    ("Claude Code", "opus", "claude"),
-    ("Codex", "codex", "codex"),
-    ("OpenCode", "opencode", "opencode"),
-    ("Gemini CLI", "gemini", "gemini"),
+/// Agents a run can hand a step to: (label, lane for the mark, executable, the
+/// lane `mini-ork providers use` sets when the agent is picked). `None` means
+/// no mini-ork lane drives that agent yet, so it can be shown but not picked.
+const AGENTS: [(&str, &str, &str, Option<&str>); 4] = [
+    ("Claude Code", "opus", "claude", Some("sonnet")),
+    ("Codex", "codex", "codex", Some("codex")),
+    ("OpenCode", "opencode", "opencode", Some("opencode")),
+    ("Gemini CLI", "gemini", "gemini", None),
 ];
+
+/// Which row of [`AGENTS`] a role's lane belongs to, if any.
+fn agent_of(lane: &str) -> Option<usize> {
+    match lane {
+        "sonnet" | "opus" | "haiku" | "anthropic_api" => Some(0),
+        "codex" => Some(1),
+        "opencode" => Some(2),
+        _ => None,
+    }
+}
+
+/// The effective role → lane map from `mini-ork providers roles --json`, or
+/// `None` when this mini-ork predates the verb or the project has no home —
+/// the tour then links to Agents and cost instead of offering a choice.
+async fn fetch_roles(bin: PathBuf, home: PathBuf) -> Option<BTreeMap<String, String>> {
+    let output = util::command::new_command(&bin)
+        .args(["providers", "roles", "--json", "--home"])
+        .arg(&home)
+        .env("MINI_ORK_HOME", &home)
+        .env_remove("MINI_ORK_VENV_ACTIVE")
+        .output()
+        .await
+        .ok()?;
+    if !output.status.success() {
+        return None;
+    }
+    let value: Value = serde_json::from_slice(&output.stdout).ok()?;
+    let lanes = value.get("lanes")?.as_object()?;
+    Some(lanes.iter().filter_map(|(role, lane)| Some((role.clone(), lane.as_str()?.to_string()))).collect())
+}
 
 /// Daily spend limits the tour offers; `None` drops the limit.
 const BUDGETS: [Option<u32>; 4] = [Some(10), Some(25), Some(50), None];
@@ -326,6 +358,9 @@ pub struct Welcome {
     /// `Some(path)` when the agent's executable is on `PATH`; `None` until the
     /// first look finishes.
     agents: Option<Vec<Option<PathBuf>>>,
+    /// The project's role → lane map; `None` until read, or when the engine
+    /// has no `providers roles` verb.
+    roles: Option<BTreeMap<String, String>>,
     github: GitHub,
     folders: Option<Vec<Folder>>,
     folder_note: Option<String>,
@@ -338,6 +373,7 @@ pub struct Welcome {
     scroll: ScrollHandle,
     focus_handle: FocusHandle,
     _demo: Task<()>,
+    _roles: Task<()>,
     _probes: Vec<Task<()>>,
 }
 
@@ -353,6 +389,7 @@ impl Welcome {
             step,
             progress,
             agents: None,
+            roles: None,
             github: GitHub::Checking,
             folders: None,
             folder_note: None,
@@ -365,9 +402,11 @@ impl Welcome {
             scroll: ScrollHandle::new(),
             focus_handle: cx.focus_handle(),
             _demo: Task::ready(()),
+            _roles: Task::ready(()),
             _probes: Vec::new(),
         };
         this.check_agents(cx);
+        this.read_roles(Duration::ZERO, cx);
         this.check_github(cx);
         this.find_folders(cx);
         if step == DEMO_STEP {
@@ -376,12 +415,51 @@ impl Welcome {
         this
     }
 
+    /// The engine and home this window's board reads, when it has a project.
+    fn store_paths(&self, cx: &App) -> Option<(PathBuf, PathBuf)> {
+        let workspace = self.workspace.upgrade()?;
+        let store = BoardStore::for_workspace(&workspace, cx)?;
+        let store = store.read(cx);
+        Some((store.bin.clone(), store.home.clone()?))
+    }
+
+    /// Read the role map, after `delay` — long enough, after a pick, for the
+    /// `providers use` the pick ran to have written the overlay.
+    fn read_roles(&mut self, delay: Duration, cx: &mut Context<Self>) {
+        let Some((bin, home)) = self.store_paths(cx) else {
+            return;
+        };
+        self._roles = cx.spawn(async move |this, cx| {
+            if !delay.is_zero() {
+                cx.background_executor().timer(delay).await;
+            }
+            let roles = cx.background_spawn(fetch_roles(bin, home)).await;
+            this.update(cx, |this, cx| {
+                this.roles = roles;
+                cx.notify();
+            })
+            .ok();
+        });
+    }
+
+    /// Make `lane` write the code in new runs: `providers use` sets the
+    /// `implementer` and `worker` roles in this user's lane overlay.
+    fn use_agent(&mut self, lane: &'static str, window: &mut Window, cx: &mut Context<Self>) {
+        self.perform(json!({ "cli": ["providers", "use", lane] }), window, cx);
+        if let Some(roles) = self.roles.as_mut() {
+            roles.insert("implementer".into(), lane.into());
+            roles.insert("worker".into(), lane.into());
+        }
+        self.read_roles(Duration::from_secs(2), cx);
+        cx.notify();
+    }
+
     fn check_agents(&mut self, cx: &mut Context<Self>) {
         self.agents = None;
         cx.notify();
         let task = cx.spawn(async move |this, cx| {
             let found = cx
-                .background_spawn(async move { AGENTS.iter().map(|(_, _, bin)| on_path(bin)).collect::<Vec<_>>() })
+                .background_spawn(async move { AGENTS.iter().map(|(_, _, bin, _)| on_path(bin)).collect::<Vec<_>>() })
                 .await;
             this.update(cx, |this, cx| {
                 this.agents = Some(found);
@@ -960,29 +1038,73 @@ impl Welcome {
             info_row(IconName::GitBranch, "Its own worktree", "Each run works in a separate git worktree, so your checkout is never touched."),
             info_row(IconName::Sparkle, "Better with every run", "When a run fails, the cause becomes a lesson that the next run reads first."),
         ]);
+        // With a role map to read, an installed agent that a lane drives is a
+        // choice; without one (an older engine), the rows only report.
+        let can_pick = self.roles.is_some();
+        let implementer = self.roles.as_ref().and_then(|roles| roles.get("implementer").cloned());
+        let current = implementer.as_deref().and_then(agent_of);
         let mut rows: Vec<AnyElement> = AGENTS
             .iter()
             .enumerate()
-            .map(|(i, (name, lane, bin))| {
-                let status: AnyElement = match self.agents.as_ref().map(|all| all[i].as_ref()) {
+            .map(|(i, (name, lane, bin, use_lane))| {
+                let installed = self.agents.as_ref().map(|all| all[i].as_ref());
+                let status: AnyElement = match installed {
                     None => p::text("Checking…", 12.5, p::SUB).into_any_element(),
                     Some(Some(path)) => h_flex()
                         .gap_1()
                         .child(Icon::new(IconName::Check).size(IconSize::XSmall).color(Color::Success))
-                        .child(p::text(format!("Installed · {}", short_path(path)), 12.5, p::MUTED))
+                        .child(p::text(
+                            if use_lane.is_some() {
+                                format!("Installed · {}", short_path(path))
+                            } else {
+                                "Installed · no mini-ork lane drives it yet".to_string()
+                            },
+                            12.5,
+                            p::MUTED,
+                        ))
                         .into_any_element(),
                     Some(None) => p::text(format!("Not found: no `{bin}` on your PATH"), 12.5, p::SUB).into_any_element(),
                 };
-                h_flex()
+                let on = current == Some(i);
+                let pickable = can_pick && use_lane.is_some() && matches!(installed, Some(Some(_)));
+                let radio = div()
+                    .size(px(16.))
+                    .flex_none()
+                    .rounded_full()
+                    .border_1()
+                    .border_color(c(if on { p::BLUE } else { p::BORDER2 }))
+                    .flex()
+                    .items_center()
+                    .justify_center()
+                    .when(!pickable && !on, |d| d.opacity(0.4))
+                    .when(on, |d| d.child(div().size(px(8.)).rounded_full().bg(c(p::BLUE))));
+                let row = h_flex()
+                    .id(SharedString::from(format!("welcome-agent-{i}")))
                     .w_full()
                     .gap_3()
                     .px_3p5()
                     .py_2p5()
                     .child(p::lane_mark(lane, 18.))
                     .child(v_flex().flex_1().min_w_0().child(p::text(name.to_string(), 13., p::TEXT)).child(status))
-                    .into_any_element()
+                    .when(can_pick, |d| d.child(radio));
+                match (*use_lane, pickable && !on) {
+                    (Some(target), true) => row
+                        .hover(|s| s.bg(c(p::HOVER)))
+                        .cursor_pointer()
+                        .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| this.use_agent(target, window, cx)))
+                        .into_any_element(),
+                    _ => row.into_any_element(),
+                }
             })
             .collect();
+        let note = match (&self.roles, &implementer) {
+            (None, _) => "Checked on this computer. Nothing was sent to a model.".to_string(),
+            (Some(_), Some(lane)) => match current {
+                Some(i) => format!("{} writes the code in new runs (lane {lane}). Saved for you only.", AGENTS[i].0),
+                None => format!("New runs write code with the {lane} lane. Pick an agent to change that."),
+            },
+            (Some(_), None) => "Pick the agent that writes the code in new runs.".to_string(),
+        };
         rows.push(
             h_flex()
                 .w_full()
@@ -992,11 +1114,20 @@ impl Welcome {
                 .child(
                     Button::new("welcome-recheck", "Check again")
                         .style(ButtonStyle::Outlined)
-                        .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.check_agents(cx))),
+                        .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                            this.check_agents(cx);
+                            this.read_roles(Duration::ZERO, cx);
+                        })),
                 )
-                .child(self.page_button("welcome-routing", "Choose which agent does what", "lanes", Some("routing"), cx))
+                .child(self.page_button(
+                    "welcome-routing",
+                    if can_pick { "Every role and lane" } else { "Choose which agent does what" },
+                    "lanes",
+                    Some("routing"),
+                    cx,
+                ))
                 .child(div().flex_1())
-                .child(p::text("Checked on this computer. Nothing was sent to a model.", 12., p::SUB))
+                .child(p::text(note, 12., p::SUB))
                 .into_any_element(),
         );
         v_flex()
@@ -1009,7 +1140,11 @@ impl Welcome {
             .child(group("What mini-ork adds", None, adds))
             .child(group(
                 "Agents on this computer",
-                Some("Each step of a run goes to the agent its role is mapped to. Review panels mix model families, and mini-ork warns when they collapse into one."),
+                Some(if can_pick {
+                    "Pick the one that writes the code in new runs. Review panels mix model families, and mini-ork warns when they collapse into one."
+                } else {
+                    "Each step of a run goes to the agent its role is mapped to. Review panels mix model families, and mini-ork warns when they collapse into one."
+                }),
                 boxed(rows),
             ))
             .into_any_element()
