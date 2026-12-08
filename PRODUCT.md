@@ -38,7 +38,9 @@ to look next time.
 
 Other agent shells run one agent and trust its claim that it is done. mini-ork
 runs a recipe of steps across several model families, replays the tests on the
-change before calling it fixed, has a different model family review the work,
+change before calling it fixed, draws review panels from several model families
+(a gate stops a verdict when a panel collapses into one family; a single
+reviewer may share the author's family, which `agents_config` warns about),
 keeps every run in its own git worktree, caps spend per day, and turns failures
 into lessons the next run reads. A run's outcome is a three-valued verdict
 (PROVEN, REFUTED, UNVERIFIED, with ABSTAIN where nothing can be measured), never

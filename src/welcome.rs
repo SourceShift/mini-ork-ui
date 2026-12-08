@@ -956,7 +956,7 @@ impl Welcome {
     fn agents_step(&self, cx: &mut Context<Self>) -> AnyElement {
         let adds = boxed(vec![
             info_row(IconName::UserGroup, "Any agent, step by step", "Claude Code, Codex, OpenCode or Gemini CLI. One run can plan with one model and review with another."),
-            info_row(IconName::CheckDouble, "Checked before you see it", "Your tests are replayed on the change and a second model family reviews it. Every run ends with a verdict."),
+            info_row(IconName::CheckDouble, "Checked before you see it", "Your tests are replayed on the change and a reviewer reads it. Every run ends with a verdict."),
             info_row(IconName::GitBranch, "Its own worktree", "Each run works in a separate git worktree, so your checkout is never touched."),
             info_row(IconName::Sparkle, "Better with every run", "When a run fails, the cause becomes a lesson that the next run reads first."),
         ]);
@@ -1009,7 +1009,7 @@ impl Welcome {
             .child(group("What mini-ork adds", None, adds))
             .child(group(
                 "Agents on this computer",
-                Some("Each step of a run goes to the agent its role is mapped to. Reviews always go to a different model family from the author."),
+                Some("Each step of a run goes to the agent its role is mapped to. Review panels mix model families, and mini-ork warns when they collapse into one."),
                 boxed(rows),
             ))
             .into_any_element()
@@ -1539,7 +1539,7 @@ impl Welcome {
                 None,
                 boxed(vec![
                     info_row(IconName::CheckDouble, "Your tests, replayed", "The tests run on the change in its worktree, and a new test must fail without the change."),
-                    info_row(IconName::UserGroup, "A reviewer from another family", "No model reviews its own code. Panels mix vendors so they cannot agree out of habit."),
+                    info_row(IconName::UserGroup, "Reviewers from several families", "Review panels mix vendors, and a gate stops the verdict when a panel collapses into one family."),
                     info_row(IconName::Bell, "Human gates", "Risky steps such as merging or migrating wait in your Inbox for approval."),
                     info_row(IconName::Lock, "Limits", "Spend, scope and time limits stop a run that is going nowhere."),
                     info_row(IconName::FileCode, "Certify any fix", "mini-ork certify judges a change from any agent or person. It exits 0 for PROVEN, 1 for REFUTED and 2 for UNVERIFIED, so CI can gate on it."),

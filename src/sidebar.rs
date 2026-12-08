@@ -69,22 +69,27 @@ const THUMBS_RETRY: Duration = Duration::from_secs(10);
 /// a fifteen-node run shows "3 of 15" against a graph that finished.
 const THUMBS_LIVE_GAP: Duration = Duration::from_millis(1500);
 
-/// The activity bar, top to bottom: key, glyph, tooltip.
-const ACTIVITIES: [(&str, &str, &str); 13] = [
-    ("threads", "▤", "Threads (task board)"),
-    ("inbox", "✉", "Inbox — what needs you"),
-    ("kanban", "▦", "Board"),
-    ("orch", "✦", "Orchestrator & intake"),
-    ("verify", "✓", "Verification & safety"),
-    ("recipes", "▥", "Recipes, specs & epics"),
-    ("autos", "◷", "Automations & scheduling"),
-    ("lanes", "$", "Models, lanes & cost"),
-    ("learn", "❖", "Learning & memory"),
-    ("skills", "✧", "Skills registry"),
-    ("context", "◫", "Context (ContextNest)"),
-    ("nodes", "⬡", "Nodes & sandboxes"),
-    ("setup", "⚙", "Setup & health"),
+/// The activity bar, top to bottom: key, icon, tooltip, group. Groups follow
+/// the welcome tour's map of mini-ork (threads; your work; proof; build and
+/// automate; run it your way) and are split by a rule; the last group sits at
+/// the foot of the bar. `welcome` opens the tour, not a page.
+const ACTIVITIES: [(&str, IconName, &str, u8); 14] = [
+    ("threads", IconName::Chat, "Threads: your runs, newest first", 0),
+    ("inbox", IconName::Bell, "Inbox: what needs you", 1),
+    ("kanban", IconName::ListTodo, "Board: tickets and the runs on them", 1),
+    ("orch", IconName::ZedAgent, "Orchestrator and intake", 1),
+    ("verify", IconName::CheckDouble, "Verify and certify", 2),
+    ("learn", IconName::Sparkle, "Learning and memory", 2),
+    ("context", IconName::DatabaseZap, "Context (ContextNest)", 2),
+    ("recipes", IconName::ListTree, "Recipes and epics", 3),
+    ("autos", IconName::Rerun, "Automations", 3),
+    ("skills", IconName::Blocks, "Skills and plugins", 3),
+    ("lanes", IconName::UserGroup, "Agents and cost", ACTIVITY_FOOT),
+    ("nodes", IconName::Server, "Nodes and sandboxes", ACTIVITY_FOOT),
+    ("welcome", IconName::Book, "Welcome tour: everything mini-ork does", ACTIVITY_FOOT),
+    ("setup", IconName::Settings, "Setup and health", ACTIVITY_FOOT),
 ];
+const ACTIVITY_FOOT: u8 = 4;
 
 /// Activate `workspace` in this window, then start a mini-ork thread in it.
 ///
@@ -147,8 +152,10 @@ pub struct MiniOrkSidebar {
     /// depending on `store_generation` to have moved (which it does not, if the
     /// store lookup fails and it answers 0).
     thumbs_was_working: bool,
-    /// Run cards whose node list the user folded.
-    folded: HashSet<String>,
+    /// Run cards whose fold the user flipped. A card lists its nodes while its
+    /// run works or needs you, and folds to one line otherwise; a click on
+    /// "N of M nodes" flips that default for the one card.
+    flipped: HashSet<String>,
     _thumbs: Task<()>,
     _search: Task<()>,
     _search_sub: Subscription,
@@ -237,7 +244,7 @@ impl MiniOrkSidebar {
             thumbs_retry_at: None,
             thumbs_read_at: None,
             thumbs_was_working: false,
-            folded: HashSet::new(),
+            flipped: HashSet::new(),
             _thumbs: Task::ready(()),
             _search: Task::ready(()),
             _search_sub: search_sub,
@@ -576,7 +583,6 @@ impl MiniOrkSidebar {
         active_key: Option<String>,
         cx: &mut Context<Self>,
     ) -> AnyElement {
-        let mono = p::mono_font(cx);
         let mut bar = v_flex()
             .flex_none()
             .w(rems_from_px(ACTIVITY_WIDTH))
@@ -587,9 +593,15 @@ impl MiniOrkSidebar {
             .items_center()
             .py_1p5()
             .gap_0p5();
-        for (i, (key, glyph, tooltip)) in ACTIVITIES.iter().enumerate() {
-            if *key == "setup" {
-                bar = bar.child(div().flex_1());
+        let mut group = 0;
+        for (key, icon, tooltip, in_group) in ACTIVITIES.iter() {
+            if *in_group != group {
+                group = *in_group;
+                bar = if group == ACTIVITY_FOOT {
+                    bar.child(div().flex_1())
+                } else {
+                    bar.child(Divider::horizontal().w_5().my_1())
+                };
             }
             let on = if *key == "threads" {
                 self.board_open
@@ -606,14 +618,12 @@ impl MiniOrkSidebar {
                 .items_center()
                 .justify_center()
                 .when(on, |this| this.bg(c(p::SELECTED)))
-                .text_size(rems_from_px(15_f32))
-                .font(mono.clone())
-                .text_color(c(if on { p::TEXT } else { p::SUB }))
                 .cursor_pointer()
-                .hover(|style| style.bg(c(p::HOVER)).text_color(c(p::TEXT)))
+                .hover(|style| style.bg(c(p::HOVER)))
                 .tooltip(Tooltip::text(*tooltip))
-                .child(*glyph)
-                .when((key == "threads" || key == "inbox") && needs_you > 0, |this| {
+                .child(Icon::new(*icon).size(IconSize::Small).color(if on { Color::Default } else { Color::Muted }))
+                // One count, on the Inbox: the Threads board shows the same runs.
+                .when(key == "inbox" && needs_you > 0, |this| {
                     this.child(
                         div()
                             .absolute()
@@ -641,14 +651,15 @@ impl MiniOrkSidebar {
                     let (key, workspace) = (key.clone(), workspace.clone());
                     window.defer(cx, move |window, cx| {
                         if let Some(workspace) = workspace {
-                            page::open_page(&workspace, key, None, Default::default(), window, cx);
+                            if key == "welcome" {
+                                crate::welcome::open(&workspace, window, cx);
+                            } else {
+                                page::open_page(&workspace, key, None, Default::default(), window, cx);
+                            }
                         }
                     });
                 }));
             bar = bar.child(button);
-            if i == 0 {
-                bar = bar.child(Divider::horizontal().w_5().my_1());
-            }
         }
         bar.into_any_element()
     }
@@ -1303,8 +1314,11 @@ impl MiniOrkSidebar {
                 .into_any_element();
         };
 
-        // The card: header, then "N nodes" that folds the node list away.
-        let folded = self.folded.contains(&run.id);
+        // The card: header, then "N nodes" that folds the node list away. A
+        // finished run is folded unless the user opened it: fifteen node rows
+        // per finished run buried the runs that still needed attention.
+        let live = matches!(state, "running" | "needs_you");
+        let folded = live == self.flipped.contains(&run.id);
         let seen = dag.nodes.iter().filter(|n| n.state != "never_seen").count();
         let total = dag.nodes.len();
         let fold_id = run.id.clone();
@@ -1328,8 +1342,8 @@ impl MiniOrkSidebar {
                         .color(Color::Placeholder),
                 )
                 .on_click(cx.listener(move |this, _, _, cx| {
-                    if !this.folded.remove(&fold_id) {
-                        this.folded.insert(fold_id.clone());
+                    if !this.flipped.remove(&fold_id) {
+                        this.flipped.insert(fold_id.clone());
                     }
                     cx.notify();
                 }))

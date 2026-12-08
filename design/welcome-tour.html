@@ -589,13 +589,13 @@ h2 { margin: 0; font-size: 14px; font-weight: 600; color: var(--text); }
     <h2>What mini-ork adds</h2>
     <div class="box rows">
       <div class="row"><svg class="i"><use href="#i-team"/></svg><div class="txt"><span class="t">Any agent, step by step</span><span class="d">Claude Code, Codex, OpenCode or Gemini CLI. One run can plan with one model and review with another.</span></div></div>
-      <div class="row"><svg class="i"><use href="#i-shield"/></svg><div class="txt"><span class="t">Checked before you see it</span><span class="d">Your tests are replayed on the change and a second model family reviews it. Every run ends with a verdict.</span></div></div>
+      <div class="row"><svg class="i"><use href="#i-shield"/></svg><div class="txt"><span class="t">Checked before you see it</span><span class="d">Your tests are replayed on the change and a reviewer reads it. Every run ends with a verdict.</span></div></div>
       <div class="row"><svg class="i"><use href="#i-fork"/></svg><div class="txt"><span class="t">Its own worktree</span><span class="d">Each run works in a separate git worktree, so your checkout is never touched.</span></div></div>
       <div class="row"><svg class="i"><use href="#i-spark"/></svg><div class="txt"><span class="t">Better with every run</span><span class="d">When a run fails, the cause becomes a lesson that the next run reads first.</span></div></div>
     </div>
   </div>
   <div class="group">
-    <div class="group-h"><h2>Main agent</h2><p class="hint">Writes the code in new runs. You can pick another agent for any run, and reviews always go to a different model family.</p></div>
+    <div class="group-h"><h2>Main agent</h2><p class="hint">Writes the code in new runs. You can pick another agent for any run. Review panels mix model families, and mini-ork warns when they collapse into one.</p></div>
     <div class="box rows" role="radiogroup" aria-label="Main agent" id="agents">
       <button class="row pick agent" role="radio" aria-checked="true" data-agent="claude"><svg class="logo claude"><use href="#l-claude"/></svg><span class="txt"><span class="t">Claude Code</span><span class="st"><svg class="i sm ok"><use href="#i-check"/></svg>Installed and signed in</span></span><span class="radio"></span></button>
       <button class="row pick agent" role="radio" aria-checked="false" data-agent="codex"><svg class="logo codex"><use href="#l-codex"/></svg><span class="txt"><span class="t">Codex</span><span class="st"><svg class="i sm ok"><use href="#i-check"/></svg>Installed and signed in</span></span><span class="radio"></span></button>
